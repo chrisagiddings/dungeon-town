@@ -71,7 +71,7 @@ func _build_ui() -> void:
 
 	var _dragger := DraggablePanel.new()
 	add_child(_dragger)
-	_dragger.setup("road_info", Vector2(10, 300))
+	_dragger.setup("road_info", DraggablePanel.Anchor.TOP_LEFT)
 
 	_tile_label = Label.new()
 	_tile_label.add_theme_font_size_override("font_size", 11)

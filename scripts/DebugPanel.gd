@@ -32,8 +32,7 @@ func _ready() -> void:
 		if dragger:
 			# DraggablePanel._process waits for a valid viewport size before placing;
 			# default is bottom-right for 1280×720 — clamped to actual size at runtime.
-			dragger.setup("debug_panel",
-				Vector2(1280.0 - PANEL_WIDTH - MARGIN, 720.0 - PANEL_HEIGHT - MARGIN))
+			dragger.setup("debug_panel", DraggablePanel.Anchor.BOTTOM_RIGHT)
 	# Restore minimized state
 	var minimized := UIStateManager.get_minimized("debug_panel", false)
 	if minimized:
