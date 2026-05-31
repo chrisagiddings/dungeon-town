@@ -9,7 +9,8 @@ var _time_label:  Label
 var _phase_label: Label
 var _gold_label:   Button   ## Clickable — opens TreasuryPanel
 var _speed_label:  Label
-var _import_label: Label    ## Import alert — hidden when no imports active
+var _import_label:   Label    ## Import alert — hidden when no imports active
+var _shortage_btn:  Button   ## Shortage badge — shows halted building count
 
 # ── Phase label colors ────────────────────────────────────────────────────────
 const PHASE_COLORS: Dictionary = {
@@ -87,6 +88,16 @@ func _build_ui() -> void:
 	_import_label.visible = false
 	hbox.add_child(_import_label)
 
+	# Shortage badge — opens ShortagePanel
+	_shortage_btn = Button.new()
+	_shortage_btn.text = ""
+	_shortage_btn.add_theme_font_size_override("font_size", 12)
+	_shortage_btn.flat = true
+	_shortage_btn.modulate = Color(1.0, 0.55, 0.1)
+	_shortage_btn.visible = false
+	_shortage_btn.pressed.connect(_on_shortage_pressed)
+	hbox.add_child(_shortage_btn)
+
 func _label(txt: String, size: int, color: Color = Color.WHITE) -> Label:
 	var l := Label.new()
 	l.text = txt
@@ -110,6 +121,9 @@ func _connect_signals() -> void:
 	EventBus.sim_speed_changed.connect(_on_speed_changed)
 	EventBus.sim_paused.connect(_on_paused)
 	EventBus.resource_imported.connect(_on_resource_imported)
+	EventBus.production_halted.connect(func(_a,_b): _on_shortage_changed())
+	EventBus.shortage_cleared.connect(func(_a): _on_shortage_changed())
+	EventBus.day_started.connect(func(_d): _on_shortage_changed())
 
 func _refresh_all() -> void:
 	_day_label.text   = "Day %d" % GameState.current_day
@@ -139,6 +153,19 @@ func _on_speed_changed(speed: float) -> void:
 func _on_paused(paused: bool) -> void:
 	_speed_label.text = "PAUSED" if paused else "Speed: %sx" % str(snappedf(GameState.sim_speed, 0.01))
 	_speed_label.modulate = Color(1.0, 0.5, 0.5) if paused else Color(0.8, 0.8, 0.8)
+
+func _on_shortage_changed() -> void:
+	var count: int = ShortageTracker.shortage_count()
+	if count > 0:
+		_shortage_btn.text    = "⚠ %d halted" % count
+		_shortage_btn.visible = true
+	else:
+		_shortage_btn.visible = false
+
+func _on_shortage_pressed() -> void:
+	var panel: ShortagePanel = get_tree().root.find_child("ShortagePanel", true, false)
+	if panel:
+		panel.open_toggle()
 
 func _on_gold_pressed() -> void:
 	var panel: TreasuryPanel = get_tree().root.find_child("TreasuryPanel", true, false)
