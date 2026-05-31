@@ -15,7 +15,7 @@ var _upkeep_label:   Label
 var _staff_label:    Label
 var _cap_label:      Label
 var _produces_label:    Label
-var _consumes_label:    Label
+var _consumes_label:    RichTextLabel
 var _quality_label:     Label
 var _efficiency_label:  Label
 var _req_container:   VBoxContainer
@@ -149,14 +149,29 @@ func _refresh() -> void:
 		_produces_label.visible = false
 
 	# Production input (consumes)
+	# Format: "Needs: N Resource /day  (X on hand, Y in stockpile)"
+	# "on hand" = building input buffer (always 0 until #148 per-building buffers)
+	# "in stockpile" = global ResourceInventory
 	if not data.consumes.is_empty():
-		var parts: Array[String] = []
+		var lines: Array[String] = []
 		for res_id in data.consumes.keys():
-			var amt:     int  = int(data.consumes[res_id])
-			var stock:   int  = ResourceInventory.get_amount(res_id)
-			var has_enough: bool = stock >= amt
-			parts.append("%s ×%d (%d)" % [ResourceInventory.get_display_name(res_id), amt, stock])
-		_consumes_label.text    = "Needs:    %s /day" % ", ".join(parts)
+			var needed:    int    = int(data.consumes[res_id])
+			var stockpile: int    = ResourceInventory.get_amount(res_id)
+			var on_hand:   int    = 0  # TODO(#148): query building input buffer
+			var name:      String = ResourceInventory.get_display_name(res_id)
+			# Colour the stockpile count: green=≥needed, yellow=<7 days, red=empty
+			var days_left: int = stockpile / needed if needed > 0 else 99
+			var stock_str: String
+			if stockpile == 0:
+				stock_str = "[color=red]%d in stockpile[/color]" % stockpile
+			elif days_left < 3:
+				stock_str = "[color=orange]%d in stockpile[/color]" % stockpile
+			elif days_left < 7:
+				stock_str = "[color=yellow]%d in stockpile[/color]" % stockpile
+			else:
+				stock_str = "[color=lightgreen]%d in stockpile[/color]" % stockpile
+			lines.append("  %d %s /day  (%d on hand, %s)" % [needed, name, on_hand, stock_str])
+		_consumes_label.text    = "Needs:\n" + "\n".join(lines)
 		_consumes_label.visible = true
 	else:
 		_consumes_label.visible = false
@@ -342,10 +357,11 @@ func _build_ui() -> void:
 	_produces_label.visible = false
 	vbox.add_child(_produces_label)
 
-	_consumes_label = Label.new()
-	_consumes_label.add_theme_font_size_override("font_size", 11)
-	_consumes_label.modulate = Color(1.0, 0.8, 0.5)
-	_consumes_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_consumes_label = RichTextLabel.new()
+	_consumes_label.add_theme_font_size_override("normal_font_size", 11)
+	_consumes_label.fit_content = true
+	_consumes_label.scroll_active = false
+	_consumes_label.bbcode_enabled = true
 	_consumes_label.visible = false
 	vbox.add_child(_consumes_label)
 
