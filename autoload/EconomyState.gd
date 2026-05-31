@@ -11,6 +11,10 @@ var total_income: int = 0
 var total_expenses: int = 0
 var transaction_log: Array[Dictionary] = []
 
+## Resets each day — used by Treasury UI for daily net display
+var today_income:   int = 0
+var today_expenses: int = 0
+
 # ── Public API ────────────────────────────────────────────────────────────────
 
 func add_gold(amount: int, source: String = "unknown") -> void:
@@ -19,7 +23,8 @@ func add_gold(amount: int, source: String = "unknown") -> void:
 		push_warning("EconomyState.add_gold: non-positive amount %d" % amount)
 		return
 	gold += amount
-	total_income += amount
+	total_income  += amount
+	today_income  += amount
 	_log_transaction(amount, source, true)
 	EventBus.gold_changed.emit(gold, amount)
 	EventBus.income_recorded.emit(amount, source)
@@ -32,7 +37,8 @@ func spend_gold(amount: int, reason: String = "unknown") -> bool:
 	if gold < amount:
 		return false
 	gold -= amount
-	total_expenses += amount
+	total_expenses  += amount
+	today_expenses  += amount
 	_log_transaction(-amount, reason, false)
 	EventBus.gold_changed.emit(gold, -amount)
 	EventBus.expense_recorded.emit(amount, reason)
@@ -43,6 +49,13 @@ func can_afford(amount: int) -> bool:
 
 func get_net_income() -> int:
 	return total_income - total_expenses
+
+func get_today_net() -> int:
+	return today_income - today_expenses
+
+func reset_daily() -> void:
+	today_income   = 0
+	today_expenses = 0
 
 func get_summary() -> String:
 	return "Gold: %d | In: %d | Out: %d | Net: %d" % [

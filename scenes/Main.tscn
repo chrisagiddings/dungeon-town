@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/CameraRig.gd" id="2"]
@@ -19,8 +19,10 @@
 [ext_resource type="Script" path="res://scripts/ui/RoadInfoPanel.gd" id="17"]
 [ext_resource type="Script" path="res://scripts/ui/SaveLoadPanel.gd" id="18"]
 [ext_resource type="Script" path="res://scripts/ui/StockpilePanel.gd" id="21"]
+[ext_resource type="Script" path="res://scripts/ui/TreasuryPanel.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/systems/DungeonEntranceManager.gd" id="19"]
 [ext_resource type="Script" path="res://scripts/systems/ProductionManager.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/systems/IncomeManager.gd" id="23"]
 
 ; ── Root ─────────────────────────────────────────────────────────────────────
 [node name="Main" type="Node2D"]
@@ -75,6 +77,9 @@ script = ExtResource("13")
 [node name="ProductionManager" type="Node" parent="."]
 script = ExtResource("20")
 
+[node name="IncomeManager" type="Node" parent="."]
+script = ExtResource("23")
+
 ; ── UI ────────────────────────────────────────────────────────────────────────
 [node name="UIRoot" type="CanvasLayer" parent="."]
 layer = 10
@@ -93,6 +98,9 @@ script = ExtResource("18")
 
 [node name="StockpilePanel" type="PanelContainer" parent="UIRoot"]
 script = ExtResource("21")
+
+[node name="TreasuryPanel" type="PanelContainer" parent="UIRoot"]
+script = ExtResource("22")
 
 [node name="DebugPanel" type="PanelContainer" parent="UIRoot"]
 script = ExtResource("8")
