@@ -148,6 +148,8 @@ func new_game(map_size: int = GameState.MapSize.MEDIUM) -> void:
 	# Force full visual + UI refresh — same signals as game_loaded so all
 	# BuildingLayer / RoadLayer / TerrainGrid queue_redraw() callbacks fire
 	ResourceInventory.clear()
+	var income_mgr: IncomeManager = _find("IncomeManager")
+	if income_mgr: income_mgr._road_upkeep_acc = 0.0
 	EventBus.game_loaded.emit(-1)     # triggers all queue_redraw() listeners
 	EventBus.gold_changed.emit(EconomyState.gold, 0)
 	EventBus.time_tick.emit(GameState.current_hour)
