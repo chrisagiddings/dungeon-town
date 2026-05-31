@@ -148,6 +148,7 @@ func new_game(map_size: int = GameState.MapSize.MEDIUM) -> void:
 	# Force full visual + UI refresh — same signals as game_loaded so all
 	# BuildingLayer / RoadLayer / TerrainGrid queue_redraw() callbacks fire
 	ResourceInventory.clear()
+	TradePolicy.clear()
 	var income_mgr: IncomeManager = _find("IncomeManager")
 	if income_mgr: income_mgr._road_upkeep_acc = 0.0
 	EventBus.game_loaded.emit(-1)     # triggers all queue_redraw() listeners
@@ -230,6 +231,7 @@ func _collect_state() -> Dictionary:
 		"constructions":    constructions,
 		"adventurers":      spawner.get_save_data() if spawner else {},
 		"resources":        ResourceInventory.get_save_data(),
+		"trade_policy":     TradePolicy.get_save_data(),
 		"ui_state":         UIStateManager.get_save_data(),
 	}
 
@@ -310,6 +312,7 @@ func _restore_state(data: Dictionary) -> void:
 		spawner.restore_from_save(data.get("adventurers", {}))
 
 	ResourceInventory.restore_from_save(data.get("resources", {}))
+	TradePolicy.restore_from_save(data.get("trade_policy", {}))
 	UIStateManager.restore_from_save(data.get("ui_state", {}))
 
 	# Sync nav grid passability after restoring buildings

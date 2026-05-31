@@ -29,7 +29,7 @@ func try_import(resource_id: String, amount: int) -> bool:
 	## Returns false if imports disabled, non-importable, or player cannot afford it.
 	if not GameState.imports_enabled:
 		return false
-	if not ResourceInventory.is_importable(resource_id):
+	if not TradePolicy.can_import(resource_id):  # per-resource player toggle
 		return false
 
 	var unit_price: int  = ResourceInventory.get_import_price(resource_id)
