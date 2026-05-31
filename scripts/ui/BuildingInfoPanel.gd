@@ -14,9 +14,10 @@ var _income_label:   Label
 var _upkeep_label:   Label
 var _staff_label:    Label
 var _cap_label:      Label
-var _produces_label: Label
-var _consumes_label: Label
-var _quality_label:  Label
+var _produces_label:    Label
+var _consumes_label:    RichTextLabel
+var _quality_label:     Label
+var _efficiency_label:  Label
 var _req_container:   VBoxContainer
 var _upgrade_btn:     Button
 var _cancel_btn:      Button
@@ -52,6 +53,7 @@ func _ready() -> void:
 	EventBus.gold_changed.connect(_on_state_changed)
 	EventBus.building_placed.connect(func(_id, _origin): _on_state_changed())
 	EventBus.building_demolished.connect(func(_id): _on_state_changed())
+	EventBus.resource_changed.connect(func(_id, _amt, _d): _on_state_changed())
 	EventBus.road_tile_selected.connect(func(_t): hide())
 
 # ── EventBus handlers ─────────────────────────────────────────────────────────
@@ -114,6 +116,17 @@ func _refresh() -> void:
 	_title_label.text  = data.display_name
 	_sub_label.text    = "Tier %d  ·  %s" % [data.tier, data.category.capitalize()]
 
+	# ── Construction check first — nothing else matters if building mid-build ──
+	if _manager != null and _manager.is_under_construction(_current_instance):
+		_show_construction_state()
+		return
+	# Lazy-refresh manager ref in case it was null during _ready()
+	if _manager == null:
+		_manager = get_tree().root.find_child("UpgradeManager", true, false) as UpgradeManager
+		if _manager != null and _manager.is_under_construction(_current_instance):
+			_show_construction_state()
+			return
+
 	if data.base_income > 0:
 		_income_label.text = "Income:   %d g/day" % data.base_income
 	elif data.income_per_guest > 0:
@@ -136,14 +149,29 @@ func _refresh() -> void:
 		_produces_label.visible = false
 
 	# Production input (consumes)
+	# Format: "Needs: N Resource /day  (X on hand, Y in stockpile)"
+	# "on hand" = building input buffer (always 0 until #148 per-building buffers)
+	# "in stockpile" = global ResourceInventory
 	if not data.consumes.is_empty():
-		var parts: Array[String] = []
+		var lines: Array[String] = []
 		for res_id in data.consumes.keys():
-			var amt:     int  = int(data.consumes[res_id])
-			var stock:   int  = ResourceInventory.get_amount(res_id)
-			var has_enough: bool = stock >= amt
-			parts.append("%s ×%d (%d)" % [ResourceInventory.get_display_name(res_id), amt, stock])
-		_consumes_label.text    = "Needs:    %s /day" % ", ".join(parts)
+			var needed:    int    = int(data.consumes[res_id])
+			var stockpile: int    = ResourceInventory.get_amount(res_id)
+			var on_hand:   int    = 0  # TODO(#148): query building input buffer
+			var name:      String = ResourceInventory.get_display_name(res_id)
+			# Colour the stockpile count: green=≥needed, yellow=<7 days, red=empty
+			var days_left: int = stockpile / needed if needed > 0 else 99
+			var stock_str: String
+			if stockpile == 0:
+				stock_str = "[color=red]%d in stockpile[/color]" % stockpile
+			elif days_left < 3:
+				stock_str = "[color=orange]%d in stockpile[/color]" % stockpile
+			elif days_left < 7:
+				stock_str = "[color=yellow]%d in stockpile[/color]" % stockpile
+			else:
+				stock_str = "[color=lightgreen]%d in stockpile[/color]" % stockpile
+			lines.append("  %d %s /day  (%d on hand, %s)" % [needed, name, on_hand, stock_str])
+		_consumes_label.text    = "Needs:\n" + "\n".join(lines)
 		_consumes_label.visible = true
 	else:
 		_consumes_label.visible = false
@@ -156,11 +184,28 @@ func _refresh() -> void:
 	else:
 		_quality_label.visible = false
 
-	# Under construction state
-	var under_construction: bool = _manager != null and _manager.is_under_construction(_current_instance)
-	if under_construction:
-		_show_construction_state()
-		return
+	# Efficiency rating (only for buildings that do something)
+	var is_active: bool = not data.produces.is_empty() or not data.consumes.is_empty() \
+		or data.base_income > 0 or data.income_per_guest > 0 or data.healing_percent > 0.0
+	if is_active:
+		var assigned: int = data.staffing  # stub — will use StaffingManager in #101
+		var eff := EfficiencyCalculator.evaluate(data, assigned, ResourceInventory)
+		var pct: int = int(eff["efficiency"] * 100.0)
+		if pct >= 100:
+			_efficiency_label.visible = false
+		else:
+			var col: Color
+			if pct == 0:
+				col = Color(1.0, 0.25, 0.25)
+			elif pct < 50:
+				col = Color(1.0, 0.45, 0.15)
+			else:
+				col = Color(1.0, 0.80, 0.20)
+			_efficiency_label.text    = "Efficiency: %d%%  — %s" % [pct, eff["summary"]]
+			_efficiency_label.modulate = col
+			_efficiency_label.visible  = true
+	else:
+		_efficiency_label.visible = false
 
 	# Storage buildings: show Open Stockpile button
 	var is_storage: bool = data != null and data.is_storage
@@ -203,6 +248,7 @@ func _show_construction_state() -> void:
 	_upgrade_btn.visible        = false
 	_town_name_row.visible      = false
 	_stockpile_btn.visible      = false
+	_efficiency_label.visible   = false
 	_produces_label.visible     = false
 	_consumes_label.visible     = false
 	_quality_label.visible      = false
@@ -311,10 +357,11 @@ func _build_ui() -> void:
 	_produces_label.visible = false
 	vbox.add_child(_produces_label)
 
-	_consumes_label = Label.new()
-	_consumes_label.add_theme_font_size_override("font_size", 11)
-	_consumes_label.modulate = Color(1.0, 0.8, 0.5)
-	_consumes_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_consumes_label = RichTextLabel.new()
+	_consumes_label.add_theme_font_size_override("normal_font_size", 11)
+	_consumes_label.fit_content = true
+	_consumes_label.scroll_active = false
+	_consumes_label.bbcode_enabled = true
 	_consumes_label.visible = false
 	vbox.add_child(_consumes_label)
 
@@ -322,6 +369,12 @@ func _build_ui() -> void:
 	_quality_label.add_theme_font_size_override("font_size", 12)
 	_quality_label.visible = false
 	vbox.add_child(_quality_label)
+
+	_efficiency_label = Label.new()
+	_efficiency_label.add_theme_font_size_override("font_size", 11)
+	_efficiency_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_efficiency_label.visible = false
+	vbox.add_child(_efficiency_label)
 
 	_add_sep(vbox)
 

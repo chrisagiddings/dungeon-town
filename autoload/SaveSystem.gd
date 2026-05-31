@@ -106,6 +106,11 @@ func rename_save(slot: int, new_name: String) -> void:
 
 func new_game(map_size: int = GameState.MapSize.MEDIUM) -> void:
 	## Reset all state and start a fresh game with the given map size.
+	# Close any open panels and deselect anything before wiping state
+	EventBus.building_deselected.emit()
+	EventBus.road_tile_deselected.emit()
+	UIStateManager.clear()
+
 	GameState.set_map_size(map_size)
 	GameState.current_day   = 1
 	GameState.current_hour  = 6.0
@@ -139,7 +144,10 @@ func new_game(map_size: int = GameState.MapSize.MEDIUM) -> void:
 	if entrance:
 		entrance._place_randomly()
 
-	# Force UI refresh
+	# Force full visual + UI refresh — same signals as game_loaded so all
+	# BuildingLayer / RoadLayer / TerrainGrid queue_redraw() callbacks fire
+	ResourceInventory.clear()
+	EventBus.game_loaded.emit(-1)     # triggers all queue_redraw() listeners
 	EventBus.gold_changed.emit(EconomyState.gold, 0)
 	EventBus.time_tick.emit(GameState.current_hour)
 	EventBus.sim_speed_changed.emit(GameState.sim_speed)
