@@ -3,8 +3,8 @@ class_name ProductionManager
 ## Ticks all producing buildings once per in-game day.
 ## Reads BuildingData.produces and .consumes, writes to ResourceInventory.
 ##
-## Staffing is currently stubbed at 100% efficiency.
-## Connect to StaffingManager when issue #120 is implemented.
+## Staffing stubbed at full capacity until #101 (Townsfolk) provides real counts.
+## Supply completeness fully evaluated via EfficiencyCalculator.
 
 var _grid:    BuildingGrid   = null
 var _manager: UpgradeManager = null
@@ -37,21 +37,17 @@ func _tick_building(placement: Dictionary) -> void:
 	if _manager != null and _manager.is_under_construction(instance_id):
 		return
 
-	# TODO (#120): query StaffingManager for actual efficiency
-	# var efficiency: float = StaffingManager.get_efficiency(instance_id)
-	var efficiency: float = 1.0
+	# Query EfficiencyCalculator — staffing stubbed at full until #101 (Townsfolk)
+	var assigned_workers: int = data.staffing  # stub: assume fully staffed
+	var eff_result := EfficiencyCalculator.evaluate(data, assigned_workers, ResourceInventory)
+	var efficiency: float = eff_result["efficiency"]
 
-	# Check all inputs are available
-	for resource_id in data.consumes.keys():
-		var needed: int = int(data.consumes[resource_id])
-		if not ResourceInventory.has_resource(resource_id, needed):
-			EventBus.production_halted.emit(instance_id, resource_id)
-			EventBus.debug_log_message.emit(
-				"%s halted — needs %d %s" % [data.display_name, needed, resource_id]
-			)
-			return
+	if efficiency == 0.0:
+		EventBus.production_halted.emit(instance_id, eff_result["summary"])
+		EventBus.debug_log_message.emit("%s halted — %s" % [data.display_name, eff_result["summary"]])
+		return
 
-	# Consume inputs
+	# Consume inputs (EfficiencyCalculator already verified availability above)
 	for resource_id in data.consumes.keys():
 		ResourceInventory.consume_resource(resource_id, int(data.consumes[resource_id]))
 

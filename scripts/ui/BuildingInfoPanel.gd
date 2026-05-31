@@ -14,9 +14,10 @@ var _income_label:   Label
 var _upkeep_label:   Label
 var _staff_label:    Label
 var _cap_label:      Label
-var _produces_label: Label
-var _consumes_label: Label
-var _quality_label:  Label
+var _produces_label:    Label
+var _consumes_label:    Label
+var _quality_label:     Label
+var _efficiency_label:  Label
 var _req_container:   VBoxContainer
 var _upgrade_btn:     Button
 var _cancel_btn:      Button
@@ -52,6 +53,7 @@ func _ready() -> void:
 	EventBus.gold_changed.connect(_on_state_changed)
 	EventBus.building_placed.connect(func(_id, _origin): _on_state_changed())
 	EventBus.building_demolished.connect(func(_id): _on_state_changed())
+	EventBus.resource_changed.connect(func(_id, _amt, _d): _on_state_changed())
 	EventBus.road_tile_selected.connect(func(_t): hide())
 
 # ── EventBus handlers ─────────────────────────────────────────────────────────
@@ -156,6 +158,29 @@ func _refresh() -> void:
 	else:
 		_quality_label.visible = false
 
+	# Efficiency rating (only for buildings that do something)
+	var is_active: bool = not data.produces.is_empty() or not data.consumes.is_empty() \
+		or data.base_income > 0 or data.income_per_guest > 0 or data.healing_percent > 0.0
+	if is_active:
+		var assigned: int = data.staffing  # stub — will use StaffingManager in #101
+		var eff := EfficiencyCalculator.evaluate(data, assigned, ResourceInventory)
+		var pct: int = int(eff["efficiency"] * 100.0)
+		if pct >= 100:
+			_efficiency_label.visible = false
+		else:
+			var col: Color
+			if pct == 0:
+				col = Color(1.0, 0.25, 0.25)
+			elif pct < 50:
+				col = Color(1.0, 0.45, 0.15)
+			else:
+				col = Color(1.0, 0.80, 0.20)
+			_efficiency_label.text    = "Efficiency: %d%%  — %s" % [pct, eff["summary"]]
+			_efficiency_label.modulate = col
+			_efficiency_label.visible  = true
+	else:
+		_efficiency_label.visible = false
+
 	# Under construction state
 	var under_construction: bool = _manager != null and _manager.is_under_construction(_current_instance)
 	if under_construction:
@@ -203,6 +228,7 @@ func _show_construction_state() -> void:
 	_upgrade_btn.visible        = false
 	_town_name_row.visible      = false
 	_stockpile_btn.visible      = false
+	_efficiency_label.visible   = false
 	_produces_label.visible     = false
 	_consumes_label.visible     = false
 	_quality_label.visible      = false
@@ -322,6 +348,12 @@ func _build_ui() -> void:
 	_quality_label.add_theme_font_size_override("font_size", 12)
 	_quality_label.visible = false
 	vbox.add_child(_quality_label)
+
+	_efficiency_label = Label.new()
+	_efficiency_label.add_theme_font_size_override("font_size", 11)
+	_efficiency_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_efficiency_label.visible = false
+	vbox.add_child(_efficiency_label)
 
 	_add_sep(vbox)
 
