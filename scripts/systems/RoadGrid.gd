@@ -18,6 +18,16 @@ const COST_PER_TIER: Array[float] = [0.0, 1.0, 0.8, 0.6, 0.4]
 ## Upkeep in cp per tile per day per tier (fractional, accumulated daily)
 const UPKEEP_PER_TIER: Array[float] = [0.0, 0.25, 0.5, 1.0, 2.0]
 
+## Monthly resource upkeep per tile per tier — Array of Dictionaries {resource_id: amount}
+## Charged once every 30 in-game days. Empty dict = no resource cost.
+const MONTHLY_RESOURCE_UPKEEP: Array = [
+	{},                                          # T0 (unused)
+	{},                                          # T1 Dirt — no resource cost
+	{"carved_stone": 1},                         # T2 Cobblestone — 1 carved stone/tile/month
+	{"carved_stone": 2},                         # T3 Brick — 2 carved stone/tile/month
+	{"carved_stone": 2, "iron_ingot": 1},        # T4 Paved — 2 carved stone + 1 iron ingot/tile/month
+]
+
 ## Upgrade cost in copper per tile (tier N → N+1)
 const UPGRADE_COST_PER_TILE: Array[int] = [0, 0, 50, 150, 500]
 
@@ -93,6 +103,19 @@ func get_road_tiles_with_tiers() -> Dictionary:
 
 func get_road_count() -> int:
 	return _roads.size()
+
+func get_monthly_resource_cost() -> Dictionary:
+	## Returns total resource quantities needed for one month of road upkeep.
+	## Caller charges these once every 30 in-game days.
+	var totals: Dictionary = {}
+	for tile_var in _roads.keys():
+		var tier: int = int(_roads[tile_var])
+		if tier < 1 or tier >= MONTHLY_RESOURCE_UPKEEP.size():
+			continue
+		var cost: Dictionary = MONTHLY_RESOURCE_UPKEEP[tier]
+		for res_id in cost.keys():
+			totals[res_id] = totals.get(res_id, 0) + int(cost[res_id])
+	return totals
 
 func get_total_upkeep_per_day() -> float:
 	## Returns total road upkeep in cp/day across all tiers

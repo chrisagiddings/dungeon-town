@@ -12,6 +12,8 @@ const RESOURCE_IDS: Array[String] = [
 	"grain", "wood", "stone", "herbs", "leather",
 	# Tier 2
 	"iron_ore", "iron_ingot", "ale", "bread", "cloth", "rope_lumber",
+	# Road maintenance materials
+	"carved_stone",
 	# Tier 3 (pre-seeded so production chains can reference them)
 	"steel", "coal", "arcane_dust", "crystal", "fine_cloth", "basic_potions",
 ]
@@ -29,6 +31,7 @@ const DISPLAY_NAMES: Dictionary = {
 	"bread":        "Bread",
 	"cloth":        "Cloth",
 	"rope_lumber":  "Rope & Lumber",
+	"carved_stone":  "Carved Stone",
 	"steel":        "Steel",
 	"coal":         "Coal",
 	"arcane_dust":  "Arcane Dust",

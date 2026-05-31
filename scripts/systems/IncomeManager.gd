@@ -74,6 +74,27 @@ func _on_day_started(_day: int) -> void:
 		# ── Worker wages (stub — no per-building worker assignment yet) ────────
 		# TODO(#101): deduct wages per assigned worker once Townsfolk exist
 
+	# ── Road monthly resource cost (every 30 days) ───────────────────────────
+	if _road_grid != null and GameState.current_day % 30 == 0:
+		var monthly := _road_grid.get_monthly_resource_cost()
+		for res_id in monthly.keys():
+			var needed: int = int(monthly[res_id])
+			if ResourceInventory.has_resource(res_id, needed):
+				ResourceInventory.consume_resource(res_id, needed)
+				EventBus.debug_log_message.emit(
+					"Road maintenance: consumed %d %s" % [
+						needed, ResourceInventory.get_display_name(res_id)
+					]
+				)
+			else:
+				# Not enough resources — road degradation system (#road-degrade) will handle this
+				EventBus.debug_log_message.emit(
+					"Road maintenance: insufficient %s (%d needed, %d available)" % [
+						ResourceInventory.get_display_name(res_id), needed,
+						ResourceInventory.get_amount(res_id)
+					]
+				)
+
 	# ── Road upkeep (tier-aware) ──────────────────────────────────────────────
 	var road_upkeep: int = 0
 	if _road_grid != null:
