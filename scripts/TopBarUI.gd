@@ -7,8 +7,9 @@ class_name TopBarUI
 var _day_label:   Label
 var _time_label:  Label
 var _phase_label: Label
-var _gold_label:  Button   ## Clickable — opens TreasuryPanel
-var _speed_label: Label
+var _gold_label:   Button   ## Clickable — opens TreasuryPanel
+var _speed_label:  Label
+var _import_label: Label    ## Import alert — hidden when no imports active
 
 # ── Phase label colors ────────────────────────────────────────────────────────
 const PHASE_COLORS: Dictionary = {
@@ -79,6 +80,13 @@ func _build_ui() -> void:
 	stock_btn.pressed.connect(_on_stockpile_pressed)
 	hbox.add_child(stock_btn)
 
+	# Import alert (hidden by default, shown when auto-importing)
+	_import_label = Label.new()
+	_import_label.add_theme_font_size_override("font_size", 11)
+	_import_label.modulate = Color(1.0, 0.65, 0.2)
+	_import_label.visible = false
+	hbox.add_child(_import_label)
+
 func _label(txt: String, size: int, color: Color = Color.WHITE) -> Label:
 	var l := Label.new()
 	l.text = txt
@@ -101,6 +109,7 @@ func _connect_signals() -> void:
 	EventBus.gold_changed.connect(_on_gold_changed)
 	EventBus.sim_speed_changed.connect(_on_speed_changed)
 	EventBus.sim_paused.connect(_on_paused)
+	EventBus.resource_imported.connect(_on_resource_imported)
 
 func _refresh_all() -> void:
 	_day_label.text   = "Day %d" % GameState.current_day
@@ -114,6 +123,8 @@ func _on_time_tick(_hour: float) -> void:
 
 func _on_day_started(day: int) -> void:
 	_day_label.text = "Day %d" % day
+	if _import_label:
+		_import_label.visible = false  # cleared at day start; re-shown if imports fire
 
 func _on_phase_changed(phase_int: int) -> void:
 	_phase_label.text    = "[%s]" % GameState.get_phase_name()
@@ -133,6 +144,20 @@ func _on_gold_pressed() -> void:
 	var panel: TreasuryPanel = get_tree().root.find_child("TreasuryPanel", true, false)
 	if panel:
 		panel.open_toggle()
+
+func _on_resource_imported(_id: String, _amt: int, _cost: int) -> void:
+	var imports := ImportManager.get_active_imports()
+	if imports.is_empty():
+		_import_label.visible = false
+		return
+	var names := imports.map(func(r): return ResourceInventory.get_display_name(r))
+	# Deduplicate
+	var seen := {}
+	var unique: Array[String] = []
+	for n in names:
+		if not seen.has(n): unique.append(n); seen[n] = true
+	_import_label.text    = "⚠ Importing: %s" % ", ".join(unique)
+	_import_label.visible = true
 
 func _on_stockpile_pressed() -> void:
 	var panel: StockpilePanel = get_tree().root.find_child("StockpilePanel", true, false)

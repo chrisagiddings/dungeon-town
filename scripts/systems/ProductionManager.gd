@@ -23,6 +23,7 @@ func _ready() -> void:
 func _on_day_started(_day: int) -> void:
 	if _grid == null:
 		return
+	ImportManager.clear_daily()
 	for placement in _grid.get_placements():
 		_tick_building(placement)
 
@@ -43,9 +44,16 @@ func _tick_building(placement: Dictionary) -> void:
 	var efficiency: float = eff_result["efficiency"]
 
 	if efficiency == 0.0:
-		EventBus.production_halted.emit(instance_id, eff_result["summary"])
-		EventBus.debug_log_message.emit("%s halted — %s" % [data.display_name, eff_result["summary"]])
-		return
+		# Try import fallback before halting
+		var imported_all: bool = _try_import_inputs(data)
+		if imported_all:
+			# Re-evaluate with imported resources
+			eff_result = EfficiencyCalculator.evaluate(data, assigned_workers, ResourceInventory)
+			efficiency = eff_result["efficiency"]
+		if efficiency == 0.0:
+			EventBus.production_halted.emit(instance_id, eff_result["summary"])
+			EventBus.debug_log_message.emit("%s halted — %s" % [data.display_name, eff_result["summary"]])
+			return
 
 	# Consume inputs (EfficiencyCalculator already verified availability above)
 	for resource_id in data.consumes.keys():
@@ -59,3 +67,16 @@ func _tick_building(placement: Dictionary) -> void:
 		outputs[resource_id] = amount
 
 	EventBus.production_tick.emit(instance_id, outputs)
+
+func _try_import_inputs(data: BuildingData) -> bool:
+	## Attempt to import any missing primary inputs via ImportManager.
+	## Returns true if all previously-missing inputs are now satisfied.
+	if data.consumes.is_empty():
+		return false
+	var any_imported: bool = false
+	for resource_id in data.consumes.keys():
+		var needed: int = int(data.consumes[resource_id])
+		if not ResourceInventory.has_resource(resource_id, needed):
+			if ImportManager.try_import(resource_id, needed):
+				any_imported = true
+	return any_imported
