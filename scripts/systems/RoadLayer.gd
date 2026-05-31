@@ -1,11 +1,10 @@
 extends Node2D
 class_name RoadLayer
-## Draws all placed road tiles as isometric diamonds in ENV_ROAD colour.
+## Draws all placed road tiles as isometric diamonds, colour-coded by tier.
 
 const TILE_W: int = 64
 const TILE_H: int = 32
-const ROAD_COLOR:   Color = PlaceholderColors.ENV_ROAD
-const BORDER_COLOR: Color = Color(0.30, 0.26, 0.22, 0.6)
+const BORDER_COLOR: Color = Color(0.20, 0.18, 0.16, 0.65)
 
 var _grid: RoadGrid = null
 
@@ -17,22 +16,27 @@ func _ready() -> void:
 		return
 	EventBus.road_placed.connect(_on_road_changed)
 	EventBus.road_removed.connect(_on_road_changed)
+	EventBus.road_upgraded.connect(_on_road_changed.bind(Vector2i.ZERO))
 	EventBus.game_loaded.connect(func(_s): queue_redraw())
 
-func _on_road_changed(_tile: Vector2i) -> void:
+func _on_road_changed(_tile = null) -> void:
 	queue_redraw()
 
 func _draw() -> void:
 	if _grid == null:
 		return
-	for tile in _grid.get_road_tiles():
-		_draw_iso_tile(_iso_to_screen(tile))
+	var roads := _grid.get_road_tiles_with_tiers()
+	for tile_var in roads.keys():
+		var tile: Vector2i = tile_var as Vector2i
+		var tier: int = int(roads[tile_var])
+		var col: Color = PlaceholderColors.get_road_color(tier)
+		_draw_iso_tile(_iso_to_screen(tile), col)
 
 # ── Drawing ───────────────────────────────────────────────────────────────────
 
-func _draw_iso_tile(center: Vector2) -> void:
+func _draw_iso_tile(center: Vector2, fill: Color) -> void:
 	var pts := _tile_polygon(center)
-	draw_colored_polygon(pts, ROAD_COLOR)
+	draw_colored_polygon(pts, fill)
 	draw_polyline(pts, BORDER_COLOR, 1.0)
 
 func _tile_polygon(center: Vector2) -> PackedVector2Array:

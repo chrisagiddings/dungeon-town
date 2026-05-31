@@ -55,6 +55,7 @@ signal road_mode_entered()
 signal road_mode_exited()
 signal road_tile_selected(tile: Vector2i)
 signal road_tile_deselected()
+signal road_upgraded(tile: Vector2i, new_tier: int)
 
 # ── Resources ─────────────────────────────────────────────────────────────────
 signal resource_changed(resource_id: String, new_amount: int, delta: int)

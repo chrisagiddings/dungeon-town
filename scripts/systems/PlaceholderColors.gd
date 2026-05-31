@@ -64,6 +64,20 @@ static func get_terrain_color(terrain_type: String) -> Color:
 		"road":     return TERRAIN_ROAD
 		_:          return TERRAIN_PLAINS  # default to plains
 
+# ── Road tiers ────────────────────────────────────────────────────────────────
+const ROAD_DIRT        := Color(0.45, 0.40, 0.35)   # T1 Dirt Road
+const ROAD_COBBLESTONE := Color(0.50, 0.48, 0.44)   # T2 Cobblestone
+const ROAD_BRICK       := Color(0.62, 0.34, 0.24)   # T3 Brick Road
+const ROAD_PAVED       := Color(0.28, 0.28, 0.30)   # T4 Paved Road
+
+static func get_road_color(tier: int) -> Color:
+	match tier:
+		1: return ROAD_DIRT
+		2: return ROAD_COBBLESTONE
+		3: return ROAD_BRICK
+		4: return ROAD_PAVED
+		_: return ROAD_DIRT
+
 # ── Legacy environment names (kept for compatibility) ─────────────────────────
 const ENV_TERRAIN := TERRAIN_PLAINS
 const ENV_ROAD    := TERRAIN_ROAD

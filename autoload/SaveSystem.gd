@@ -148,6 +148,8 @@ func new_game(map_size: int = GameState.MapSize.MEDIUM) -> void:
 	# Force full visual + UI refresh — same signals as game_loaded so all
 	# BuildingLayer / RoadLayer / TerrainGrid queue_redraw() callbacks fire
 	ResourceInventory.clear()
+	var income_mgr: IncomeManager = _find("IncomeManager")
+	if income_mgr: income_mgr._road_upkeep_acc = 0.0
 	EventBus.game_loaded.emit(-1)     # triggers all queue_redraw() listeners
 	EventBus.gold_changed.emit(EconomyState.gold, 0)
 	EventBus.time_tick.emit(GameState.current_hour)
@@ -182,7 +184,7 @@ func _collect_state() -> Dictionary:
 	var road_grid: RoadGrid = _find("RoadGrid")
 	if road_grid:
 		for tile in road_grid.get_road_tiles():
-			roads.append([tile.x, tile.y])
+			roads.append([tile.x, tile.y, road_grid.get_road_tier(tile)])
 
 	var constructions: Dictionary = {}
 	var manager: UpgradeManager = _find("UpgradeManager")
@@ -276,7 +278,8 @@ func _restore_state(data: Dictionary) -> void:
 	if road_grid:
 		road_grid.clear_roads()
 		for tile_arr in data.get("roads", []):
-			road_grid.place_road(Vector2i(int(tile_arr[0]), int(tile_arr[1])))
+			var tile_tier: int = int(tile_arr[2]) if tile_arr.size() > 2 else 1
+			road_grid.place_road(Vector2i(int(tile_arr[0]), int(tile_arr[1])), tile_tier)
 
 	# ── Constructions ─────────────────────────────────────────────────────────
 	var manager: UpgradeManager = _find("UpgradeManager")

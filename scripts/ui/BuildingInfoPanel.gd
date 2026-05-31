@@ -128,12 +128,12 @@ func _refresh() -> void:
 			return
 
 	if data.base_income > 0:
-		_income_label.text = "Income:   %d g/day" % data.base_income
+		_income_label.text = "Income:   %s /day" % CurrencySystem.format(data.base_income, true)
 	elif data.income_per_guest > 0:
-		_income_label.text = "Income:   %d g/guest/night" % data.income_per_guest
+		_income_label.text = "Income:   %s /guest/night" % CurrencySystem.format(data.income_per_guest, true)
 	else:
 		_income_label.text = "Income:   —"
-	_upkeep_label.text = "Upkeep:   %d g/day" % data.upkeep
+	_upkeep_label.text = "Upkeep:   %s /day" % CurrencySystem.format(data.upkeep, true)
 	_staff_label.text  = "Staff:    %d" % data.staffing
 	_cap_label.text    = "Capacity: %d" % data.capacity if data.capacity > 0 else "Capacity: —"
 

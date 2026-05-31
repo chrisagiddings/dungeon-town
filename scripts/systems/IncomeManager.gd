@@ -17,13 +17,21 @@ class_name IncomeManager
 ## Stub occupancy for lodging until the adventurer system is wired in (M3)
 const LODGING_OCCUPANCY_STUB: float = 0.5
 
-var _grid:    BuildingGrid   = null
-var _manager: UpgradeManager = null
+## Road upkeep rates live in RoadGrid.UPKEEP_PER_TIER.
+## A float accumulator here carries fractional copper between days.
+
+var _grid:      BuildingGrid   = null
+var _road_grid: RoadGrid       = null
+var _manager:   UpgradeManager = null
+
+## Fractional copper accumulator for road upkeep (carried between days)
+var _road_upkeep_acc: float = 0.0
 
 func _ready() -> void:
 	await get_tree().process_frame
-	_grid    = get_tree().root.find_child("BuildingGrid",   true, false) as BuildingGrid
-	_manager = get_tree().root.find_child("UpgradeManager", true, false) as UpgradeManager
+	_grid      = get_tree().root.find_child("BuildingGrid",   true, false) as BuildingGrid
+	_road_grid = get_tree().root.find_child("RoadGrid",       true, false) as RoadGrid
+	_manager   = get_tree().root.find_child("UpgradeManager", true, false) as UpgradeManager
 	if _grid == null:
 		push_error("IncomeManager: BuildingGrid not found")
 	EventBus.day_started.connect(_on_day_started)
@@ -66,10 +74,44 @@ func _on_day_started(_day: int) -> void:
 		# ── Worker wages (stub — no per-building worker assignment yet) ────────
 		# TODO(#101): deduct wages per assigned worker once Townsfolk exist
 
+	# ── Road monthly resource cost (every 30 days) ───────────────────────────
+	if _road_grid != null and GameState.current_day % 30 == 0:
+		var monthly := _road_grid.get_monthly_resource_cost()
+		for res_id in monthly.keys():
+			var needed: int = int(monthly[res_id])
+			if ResourceInventory.has_resource(res_id, needed):
+				ResourceInventory.consume_resource(res_id, needed)
+				EventBus.debug_log_message.emit(
+					"Road maintenance: consumed %d %s" % [
+						needed, ResourceInventory.get_display_name(res_id)
+					]
+				)
+			else:
+				# Not enough resources — road degradation system (#road-degrade) will handle this
+				EventBus.debug_log_message.emit(
+					"Road maintenance: insufficient %s (%d needed, %d available)" % [
+						ResourceInventory.get_display_name(res_id), needed,
+						ResourceInventory.get_amount(res_id)
+					]
+				)
+
+	# ── Road upkeep (tier-aware) ──────────────────────────────────────────────
+	var road_upkeep: int = 0
+	if _road_grid != null:
+		# get_total_upkeep_per_day() already sums per-tier rates correctly
+		_road_upkeep_acc += _road_grid.get_total_upkeep_per_day()
+		road_upkeep = int(_road_upkeep_acc)
+		_road_upkeep_acc -= float(road_upkeep)  # keep fractional remainder
+		if road_upkeep > 0:
+			total_upkeep += road_upkeep
+			EconomyState.spend_gold(road_upkeep, "upkeep:roads")
+
 	if total_income > 0 or total_upkeep > 0:
 		EventBus.debug_log_message.emit(
-			"Day income: +%dg  upkeep: -%dg  net: %dg" % [
-				total_income, total_upkeep, total_income - total_upkeep
+			"Day income: +%s  upkeep: -%s  net: %s" % [
+				CurrencySystem.format(total_income, true),
+				CurrencySystem.format(total_upkeep, true),
+				CurrencySystem.format_signed(total_income - total_upkeep)
 			]
 		)
 

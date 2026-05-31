@@ -52,7 +52,7 @@ func _build_ui() -> void:
 
 	# Gold label is a clickable Button to open the Treasury panel
 	var gold_btn := Button.new()
-	gold_btn.text = "Gold: 500"
+	gold_btn.text = "Gold: 0"
 	gold_btn.add_theme_font_size_override("font_size", 14)
 	gold_btn.flat = true
 	gold_btn.modulate = Color(1.0, 0.85, 0.20)
@@ -106,7 +106,7 @@ func _refresh_all() -> void:
 	_day_label.text   = "Day %d" % GameState.current_day
 	_time_label.text  = GameState.get_time_string()
 	_phase_label.text = "[%s]" % GameState.get_phase_name()
-	_gold_label.text  = "Gold: %d" % EconomyState.gold
+	_gold_label.text  = CurrencySystem.format(EconomyState.gold, true)
 
 func _on_time_tick(_hour: float) -> void:
 	_time_label.text = GameState.get_time_string()
@@ -120,7 +120,7 @@ func _on_phase_changed(phase_int: int) -> void:
 	_phase_label.modulate = PHASE_COLORS.get(phase_int, Color.WHITE)
 
 func _on_gold_changed(new_amount: int, _delta: int) -> void:
-	_gold_label.text = "Gold: %d" % new_amount
+	_gold_label.text = CurrencySystem.format(new_amount, true)
 
 func _on_speed_changed(speed: float) -> void:
 	_speed_label.text = "Speed: %sx" % str(snappedf(speed, 0.01))

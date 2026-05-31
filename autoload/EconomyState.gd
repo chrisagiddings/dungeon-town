@@ -1,8 +1,12 @@
 extends Node
-## EconomyState — gold ledger and financial flow tracking.
+## EconomyState — copper-based ledger for all financial flow.
+## All values stored in copper (cp). Use CurrencySystem for conversion and display.
+##
+## 1 gp = 100 cp  |  1 sp = 10 cp  |  1 pp = 10,000 cp
 
 # ── Constants ─────────────────────────────────────────────────────────────────
-const STARTING_GOLD: int = 500
+## Starting balance in copper (500 gp × 100 = 50,000 cp)
+const STARTING_GOLD: int = 50_000
 const MAX_TRANSACTION_LOG: int = 100
 
 # ── State ─────────────────────────────────────────────────────────────────────

@@ -64,7 +64,7 @@ func test_no_gold_req_when_cost_is_zero() -> void:
 # ── Prerequisite requirement ──────────────────────────────────────────────────
 
 func test_prerequisite_unmet_when_building_absent() -> void:
-	EconomyState.gold = 9999
+	EconomyState.gold = 9_999_999  # plenty in copper
 	var data := _building("b", "b_t2", 0)
 	data.upgrade_prerequisites = ["missing_building"]
 	var result := UpgradeRequirementChecker.evaluate(data, _grid)
@@ -74,7 +74,7 @@ func test_prerequisite_unmet_when_building_absent() -> void:
 	assert_true(prereq["trackable"])
 
 func test_prerequisite_met_when_building_present() -> void:
-	EconomyState.gold = 9999
+	EconomyState.gold = 9_999_999  # plenty in copper
 	_grid.reserve(Vector2i(0, 0), Vector2i(2, 2), "required_bldg", "civic")
 	var data := _building("b", "b_t2", 0)
 	data.upgrade_prerequisites = ["required_bldg"]
@@ -83,7 +83,7 @@ func test_prerequisite_met_when_building_present() -> void:
 	assert_true(prereq["met"])
 
 func test_prerequisite_blocks_upgrade() -> void:
-	EconomyState.gold = 9999
+	EconomyState.gold = 9_999_999  # plenty in copper
 	var data := _building("b", "b_t2", 0)
 	data.upgrade_prerequisites = ["missing_building"]
 	var result := UpgradeRequirementChecker.evaluate(data, _grid)
@@ -100,7 +100,7 @@ func test_resources_are_untrackable() -> void:
 	assert_false(res_req["trackable"])
 
 func test_resources_do_not_block_upgrade() -> void:
-	EconomyState.gold = 9999
+	EconomyState.gold = 9_999_999  # plenty in copper
 	var data := _building("b", "b_t2", 0)
 	data.upgrade_resources = {"wood": 20, "stone": 10}
 	var result := UpgradeRequirementChecker.evaluate(data, _grid)
@@ -149,7 +149,7 @@ func test_upgrade_manager_tracks_construction() -> void:
 	if data == null:
 		pass  # DataRegistry not seeded in test context — skip
 		return
-	EconomyState.gold = 9999
+	EconomyState.gold = 9_999_999  # plenty in copper
 	manager._grid = _grid
 	manager.start_upgrade(iid, data)
 	assert_true(manager.is_under_construction(iid))
@@ -161,7 +161,7 @@ func test_upgrade_manager_days_remaining() -> void:
 	var data := DataRegistry.get_building("lodging_t1") as BuildingData
 	if data == null:
 		return
-	EconomyState.gold = 9999
+	EconomyState.gold = 9_999_999  # plenty in copper
 	manager._grid = _grid
 	manager.start_upgrade(iid, data)
 	assert_true(manager.days_remaining(iid) > 0)

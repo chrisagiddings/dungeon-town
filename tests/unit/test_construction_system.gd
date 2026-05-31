@@ -110,7 +110,7 @@ func test_total_days_returns_registered_value() -> void:
 # ── upgrade construction still works ─────────────────────────────────────────
 
 func test_upgrade_and_new_build_tracked_separately() -> void:
-	EconomyState.gold = 9999
+	EconomyState.gold = 9_999_999
 	var build_iid   := _grid.reserve(Vector2i(0, 0), Vector2i(1, 1), "lodging_t1", "hospitality")
 	var upgrade_iid := _grid.reserve(Vector2i(5, 5), Vector2i(2, 2), "lodging_t1", "hospitality")
 	var data := DataRegistry.get_building("lodging_t1") as BuildingData
