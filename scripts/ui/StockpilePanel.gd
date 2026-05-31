@@ -54,6 +54,20 @@ func _ready() -> void:
 
 # ── Signal handlers ───────────────────────────────────────────────────────────
 
+func open_global() -> void:
+	## Open the stockpile view without a selected building — used by the TopBar button.
+	## Shows total capacity across all placed storage buildings, or a sensible default.
+	var total_cap: int = 0
+	if _grid:
+		for p in _grid.get_placements():
+			if p.get("data_id", "") in STORAGE_IDS:
+				var d := DataRegistry.get_building(p["data_id"]) as BuildingData
+				if d:
+					total_cap += d.capacity
+	_warehouse_capacity = total_cap if total_cap > 0 else 200
+	_title_label.text = "Town Stockpile"
+	_refresh()
+
 func _on_building_selected(instance_id: String) -> void:
 	if _grid == null:
 		return

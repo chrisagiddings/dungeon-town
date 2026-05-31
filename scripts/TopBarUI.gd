@@ -59,6 +59,17 @@ func _build_ui() -> void:
 	hbox.add_child(_gold_label)
 	_sep(hbox)
 	hbox.add_child(_speed_label)
+	_sep(hbox)
+
+	# Stockpile shortcut button — opens StockpilePanel without needing
+	# to select a storage building first.
+	var stock_btn := Button.new()
+	stock_btn.text = "📦 Stockpile"
+	stock_btn.add_theme_font_size_override("font_size", 12)
+	stock_btn.flat = true
+	stock_btn.modulate = Color(0.85, 0.95, 0.85)
+	stock_btn.pressed.connect(_on_stockpile_pressed)
+	hbox.add_child(stock_btn)
 
 func _label(txt: String, size: int, color: Color = Color.WHITE) -> Label:
 	var l := Label.new()
@@ -109,3 +120,13 @@ func _on_speed_changed(speed: float) -> void:
 func _on_paused(paused: bool) -> void:
 	_speed_label.text = "PAUSED" if paused else "Speed: %sx" % str(snappedf(GameState.sim_speed, 0.01))
 	_speed_label.modulate = Color(1.0, 0.5, 0.5) if paused else Color(0.8, 0.8, 0.8)
+
+func _on_stockpile_pressed() -> void:
+	var panel: StockpilePanel = get_tree().root.find_child("StockpilePanel", true, false)
+	if panel == null:
+		return
+	if panel.visible:
+		panel.hide()
+	else:
+		panel.open_global()
+		panel.show()
