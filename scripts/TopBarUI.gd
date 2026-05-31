@@ -26,11 +26,22 @@ func _ready() -> void:
 	_refresh_all()
 
 func _build_ui() -> void:
+	# Anchor + offsets to guarantee full-width coverage regardless of CanvasLayer scaling
 	set_anchors_preset(Control.PRESET_TOP_WIDE)
-	custom_minimum_size.y = 36.0
+	anchor_left   = 0.0
+	anchor_right  = 1.0
+	anchor_top    = 0.0
+	anchor_bottom = 0.0
+	offset_left   = 0
+	offset_right  = 0
+	offset_top    = 0
+	offset_bottom = 40
+	custom_minimum_size = Vector2(0, 40)
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var hbox := HBoxContainer.new()
 	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hbox.add_theme_constant_override("separation", 16)
 	add_child(hbox)
 

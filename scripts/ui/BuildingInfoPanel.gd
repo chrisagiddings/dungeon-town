@@ -177,7 +177,11 @@ func _refresh() -> void:
 		_construction_bar.visible   = false
 
 	_cancel_btn.visible = false
-	_demolish_btn.show()
+	# Fixed buildings (dungeon entrance) cannot be demolished
+	if data != null and data.fixed_position:
+		_demolish_btn.hide()
+	else:
+		_demolish_btn.show()
 
 func _show_construction_state() -> void:
 	_clear_requirements()
@@ -276,6 +280,11 @@ func _build_ui() -> void:
 	close_btn.custom_minimum_size = Vector2(28, 28)
 	close_btn.pressed.connect(func(): EventBus.building_deselected.emit())
 	header.add_child(close_btn)
+
+	# Make panel draggable — call after header is built
+	var _dragger := DraggablePanel.new()
+	add_child(_dragger)
+	_dragger.setup("building_info", DraggablePanel.Anchor.TOP_LEFT)
 
 	_sub_label = Label.new()
 	_sub_label.add_theme_font_size_override("font_size", 11)

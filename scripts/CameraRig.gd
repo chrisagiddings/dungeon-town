@@ -64,6 +64,9 @@ func _handle_keyboard_pan(delta: float) -> void:
 		position += dir.normalized() * KEY_PAN_SPEED * delta / zoom.x
 
 func _handle_edge_pan(delta: float) -> void:
+	# Skip edge pan when the mouse is over any UI control
+	if get_viewport().gui_get_hovered_control() != null:
+		return
 	var mouse: Vector2 = get_viewport().get_mouse_position()
 	var vp_size: Vector2 = get_viewport_rect().size
 	var dir: Vector2 = Vector2.ZERO

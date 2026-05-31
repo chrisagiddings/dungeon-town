@@ -27,6 +27,7 @@ EconomyState="*res://autoload/EconomyState.gd"
 DataRegistry="*res://autoload/DataRegistry.gd"
 SaveSystem="*res://autoload/SaveSystem.gd"
 ResourceInventory="*res://autoload/ResourceInventory.gd"
+UIStateManager="*res://autoload/UIStateManager.gd"
 
 [display]
 

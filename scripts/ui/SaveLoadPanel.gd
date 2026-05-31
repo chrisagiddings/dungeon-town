@@ -45,6 +45,10 @@ func _build_ui() -> void:
 	close_btn.pressed.connect(func(): hide())
 	header.add_child(close_btn)
 
+	var _dragger := DraggablePanel.new()
+	add_child(_dragger)
+	_dragger.setup("save_load", DraggablePanel.Anchor.CENTER)
+
 	vbox.add_child(_sep())
 
 	# Autosave row (load-only, not renameable or deleteable)
