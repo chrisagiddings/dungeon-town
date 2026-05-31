@@ -6,9 +6,11 @@ class_name DungeonRunStub
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 const RUN_DURATION_SECONDS: float = 10.0
-const GOLD_MIN: int = 15
-const GOLD_MAX: int = 75
-const FAILURE_CHANCE: float = 0.15  ## 15% chance of failed run (no gold)
+## Loot range in copper (1,500–7,500 cp = 15–75 gp per successful run).
+## Represents the town's tax cut on adventurer earnings — full loot system in M3.
+const GOLD_MIN: int = 1_500
+const GOLD_MAX: int = 7_500
+const FAILURE_CHANCE: float = 0.15  ## 15% chance of failed run (no loot)
 
 # ── State ─────────────────────────────────────────────────────────────────────
 var _active_runs: Dictionary = {}  ## { adventurer_id: String → true }
