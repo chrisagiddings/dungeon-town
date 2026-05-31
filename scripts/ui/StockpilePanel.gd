@@ -167,6 +167,10 @@ func _build_ui() -> void:
 	close_btn.pressed.connect(func(): hide())
 	header.add_child(close_btn)
 
+	var _dragger := DraggablePanel.new()
+	add_child(_dragger)
+	_dragger.setup("stockpile", DraggablePanel.Anchor.TOP_RIGHT)
+
 	_cap_label = Label.new()
 	_cap_label.add_theme_font_size_override("font_size", 11)
 	_cap_label.modulate = Color(0.7, 0.7, 0.7)
