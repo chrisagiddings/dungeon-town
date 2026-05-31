@@ -17,10 +17,8 @@ class_name IncomeManager
 ## Stub occupancy for lodging until the adventurer system is wired in (M3)
 const LODGING_OCCUPANCY_STUB: float = 0.5
 
-## Road upkeep in copper per tile per day.
-## Sub-integer: 4 tiles = 1 cp/day, 1 tile = 0.25 cp/day.
-## A float accumulator carries the fractional part between days.
-const ROAD_UPKEEP_PER_TILE: float = 0.25
+## Road upkeep rates live in RoadGrid.UPKEEP_PER_TIER.
+## A float accumulator here carries fractional copper between days.
 
 var _grid:      BuildingGrid   = null
 var _road_grid: RoadGrid       = null
@@ -76,11 +74,11 @@ func _on_day_started(_day: int) -> void:
 		# ── Worker wages (stub — no per-building worker assignment yet) ────────
 		# TODO(#101): deduct wages per assigned worker once Townsfolk exist
 
-	# ── Road upkeep ───────────────────────────────────────────────────────────
+	# ── Road upkeep (tier-aware) ──────────────────────────────────────────────
 	var road_upkeep: int = 0
 	if _road_grid != null:
-		var tile_count: int = _road_grid.get_road_count()
-		_road_upkeep_acc += float(tile_count) * ROAD_UPKEEP_PER_TILE
+		# get_total_upkeep_per_day() already sums per-tier rates correctly
+		_road_upkeep_acc += _road_grid.get_total_upkeep_per_day()
 		road_upkeep = int(_road_upkeep_acc)
 		_road_upkeep_acc -= float(road_upkeep)  # keep fractional remainder
 		if road_upkeep > 0:
