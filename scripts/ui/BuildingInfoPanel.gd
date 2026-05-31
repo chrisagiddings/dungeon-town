@@ -177,7 +177,11 @@ func _refresh() -> void:
 		_construction_bar.visible   = false
 
 	_cancel_btn.visible = false
-	_demolish_btn.show()
+	# Fixed buildings (dungeon entrance) cannot be demolished
+	if data != null and data.fixed_position:
+		_demolish_btn.hide()
+	else:
+		_demolish_btn.show()
 
 func _show_construction_state() -> void:
 	_clear_requirements()

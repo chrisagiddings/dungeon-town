@@ -30,7 +30,8 @@ func setup(panel_key: String, anchor_hint: Anchor = Anchor.BOTTOM_RIGHT) -> void
 		push_error("DraggablePanel: parent is not a Control")
 		return
 	_panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	set_process_unhandled_input(true)
+	set_process_input(true)          # _input fires before the GUI system
+	set_process_unhandled_input(false)
 	# Defer initial placement one frame so layout is complete
 	call_deferred("_place_initial")
 
@@ -94,34 +95,42 @@ func _apply_absolute(pos: Vector2) -> void:
 	_panel.offset_right  = cx + pw
 	_panel.offset_bottom = cy + ph
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
+	## _input fires BEFORE the GUI system — we can intercept title-bar clicks
+	## here and prevent them reaching _unhandled_input or gui_input.
 	if _panel == null or not _panel.visible:
 		return
+
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if mb.pressed:
-			if _in_drag_zone(mb.global_position):
-				# Convert anchor-based position to absolute before first drag
-				if _panel.anchor_left != 0.0 or _panel.anchor_right != 0.0:
-					var gr := _panel.get_global_rect()
-					_apply_absolute(gr.position)
-				_dragging    = true
-				_drag_origin = mb.global_position
-				_pos_origin  = _panel.position
-				var p := _panel.get_parent()
-				if p:
-					p.move_child(_panel, p.get_child_count() - 1)
-				get_viewport().set_input_as_handled()
+			if not _in_drag_zone(mb.global_position):
+				return
+			# Don't start drag if the user is clicking a STOP-filtered control
+			# (button, text input, etc.) — check what the GUI thinks is hovered.
+			var hovered := get_viewport().gui_get_hovered_control()
+			if hovered != null and hovered.mouse_filter == Control.MOUSE_FILTER_STOP:
+				return
+			# Convert anchor-based rect to absolute on first drag
+			if _panel.anchor_right != 0.0 or _panel.anchor_bottom != 0.0:
+				_apply_absolute(_panel.get_global_rect().position)
+			_dragging    = true
+			_drag_origin = mb.global_position
+			_pos_origin  = _panel.position
+			var p := _panel.get_parent()
+			if p:
+				p.move_child(_panel, p.get_child_count() - 1)
+			get_viewport().set_input_as_handled()
 		else:
 			if _dragging:
 				_dragging = false
 				UIStateManager.save_position(_panel_key, _panel.position)
 				get_viewport().set_input_as_handled()
+
 	elif event is InputEventMouseMotion and _dragging:
-		var mm := event as InputEventMouseMotion
-		_apply_absolute(_pos_origin + (mm.global_position - _drag_origin))
+		_apply_absolute(_pos_origin + (event.global_position - _drag_origin))
 		get_viewport().set_input_as_handled()
 
 func _in_drag_zone(point: Vector2) -> bool:
