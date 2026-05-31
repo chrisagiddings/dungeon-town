@@ -275,6 +275,14 @@ func _add_resource_row(res_id: String) -> void:
 		"import_btn": import_btn, "export_btn": export_btn,
 	}
 
+func _on_import_toggled(res_id: String, enabled: bool, btn: Button) -> void:
+	TradePolicy.set_import(res_id, enabled)
+	btn.modulate = Color.WHITE if enabled else Color(0.5, 0.5, 0.5)
+
+func _on_export_toggled(res_id: String, enabled: bool, btn: Button) -> void:
+	TradePolicy.set_export(res_id, enabled)
+	btn.modulate = Color.WHITE if enabled else Color(0.5, 0.5, 0.5)
+
 func _add_sep(parent: VBoxContainer) -> void:
 	var s := HSeparator.new()
 	s.add_theme_constant_override("separation", 3)
