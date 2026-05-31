@@ -64,8 +64,8 @@ func _apply_position(pos: Vector2) -> void:
 	if _panel == null:
 		return
 	var vp_size: Vector2  = _get_root_size()
-	var panel_w: float    = maxf(_panel.size.x, _panel.custom_minimum_size.x, 50.0)
-	var panel_h: float    = maxf(_panel.size.y, _panel.custom_minimum_size.y, 28.0)
+	var panel_w: float    = maxf(maxf(_panel.size.x, _panel.custom_minimum_size.x), 50.0)
+	var panel_h: float    = maxf(maxf(_panel.size.y, _panel.custom_minimum_size.y), 28.0)
 	var clamped := Vector2(
 		clampf(pos.x, 0.0,        maxf(0.0, vp_size.x - panel_w)),
 		clampf(pos.y, TOP_MARGIN, maxf(TOP_MARGIN, vp_size.y - panel_h))
