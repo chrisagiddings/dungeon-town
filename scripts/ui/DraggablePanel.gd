@@ -1,11 +1,15 @@
 extends Node
 class_name DraggablePanel
-## Makes a parent PanelContainer draggable.
-## Drag anywhere on the panel background (not on buttons/inputs).
+## Makes a parent PanelContainer draggable by its title bar area.
+##
+## Uses _unhandled_input so button clicks are NOT treated as drags — buttons
+## consume their events before _unhandled_input sees them.
+## Drag zone = the top DRAG_HEIGHT pixels of the panel.
+##
 ## Positions saved to UIStateManager and persisted in game saves.
 
-## Y floor — panels cannot be dragged above the TopBar.
-const TOP_MARGIN: float = 48.0
+const TOP_MARGIN:  float = 48.0   ## Below the TopBar — panels can't go above this
+const DRAG_HEIGHT: float = 32.0   ## Pixels from top of panel that act as the drag handle
 
 var _panel:       Control = null
 var _panel_key:   String  = ""
@@ -13,65 +17,70 @@ var _default_pos: Vector2
 var _dragging:    bool    = false
 var _drag_origin: Vector2
 var _pos_origin:  Vector2
-var _positioned:  bool    = false  ## true once we've applied the first position
+var _positioned:  bool    = false
 
 func setup(panel_key: String, default_pos: Vector2) -> void:
 	_panel       = get_parent() as Control
 	_panel_key   = panel_key
 	_default_pos = default_pos
-
 	if _panel == null:
 		push_error("DraggablePanel: parent is not a Control")
 		return
-
-	# Receive mouse events on the panel background
-	_panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	_panel.gui_input.connect(_on_panel_input)
-
-func _ready() -> void:
-	# Position on first frame after layout, by which time the viewport is valid
 	set_process(true)
+	set_process_unhandled_input(true)
 
 func _process(_delta: float) -> void:
 	if _positioned or _panel == null:
 		set_process(false)
 		return
-	var vp := _get_viewport_size()
+	var vp := _get_vp_size()
 	if vp.x < 100:
-		return  # viewport not ready yet — try next frame
+		return  # not ready yet — retry next frame
 	_positioned = true
 	set_process(false)
 	var pos := UIStateManager.get_position(_panel_key, _default_pos) \
 		if UIStateManager.has_position(_panel_key) else _default_pos
 	_apply_position(pos)
 
-func _on_panel_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	if _panel == null or not _panel.visible:
+		return
+
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed:
+		if mb.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if mb.pressed:
+			if _in_drag_zone(mb.global_position):
 				_dragging    = true
 				_drag_origin = mb.global_position
 				_pos_origin  = _panel.position
+				get_viewport().set_input_as_handled()
+				# Bring panel to front
 				var p := _panel.get_parent()
 				if p:
 					p.move_child(_panel, p.get_child_count() - 1)
-				_panel.accept_event()
-			else:
-				if _dragging:
-					_dragging = false
-					UIStateManager.save_position(_panel_key, _panel.position)
-					_panel.accept_event()
+		else:
+			if _dragging:
+				_dragging = false
+				UIStateManager.save_position(_panel_key, _panel.position)
+				get_viewport().set_input_as_handled()
 
 	elif event is InputEventMouseMotion and _dragging:
 		var mm := event as InputEventMouseMotion
 		_apply_position(_pos_origin + (mm.global_position - _drag_origin))
-		_panel.accept_event()
+		get_viewport().set_input_as_handled()
+
+func _in_drag_zone(point: Vector2) -> bool:
+	## Returns true if point is within the top DRAG_HEIGHT pixels of the panel.
+	var r := _panel.get_global_rect()
+	var drag_rect := Rect2(r.position, Vector2(r.size.x, DRAG_HEIGHT))
+	return drag_rect.has_point(point)
 
 func _apply_position(pos: Vector2) -> void:
 	if _panel == null:
 		return
-	var vp := _get_viewport_size()
+	var vp := _get_vp_size()
 	var pw  := maxf(_panel.custom_minimum_size.x, 50.0)
 	var ph  := maxf(_panel.custom_minimum_size.y, 28.0)
 	var cx  := clampf(pos.x, 0.0,        maxf(0.0, vp.x - pw))
@@ -82,16 +91,12 @@ func _apply_position(pos: Vector2) -> void:
 	_panel.offset_right  = cx + pw
 	_panel.offset_bottom = cy + ph
 
-func _get_viewport_size() -> Vector2:
-	if _panel == null:
-		return Vector2(1280, 720)
-	# Try multiple sources — CanvasLayer children need root.content_scale_size or similar
-	var vp := _panel.get_viewport()
-	if vp:
-		var r := vp.get_visible_rect()
+func _get_vp_size() -> Vector2:
+	if _panel and _panel.get_viewport():
+		var r := _panel.get_viewport().get_visible_rect()
 		if r.size.x > 100:
 			return r.size
-	if _panel.get_tree():
+	if _panel and _panel.get_tree():
 		var s := Vector2(_panel.get_tree().root.size)
 		if s.x > 100:
 			return s
