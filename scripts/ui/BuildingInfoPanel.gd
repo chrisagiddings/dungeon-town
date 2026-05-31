@@ -280,7 +280,7 @@ func _build_ui() -> void:
 	# Make panel draggable — call after header is built
 	var _dragger := DraggablePanel.new()
 	add_child(_dragger)
-	_dragger.setup(header, "building_info", Vector2(10, 200))
+	_dragger.setup("building_info", Vector2(10, 200))
 
 	_sub_label = Label.new()
 	_sub_label.add_theme_font_size_override("font_size", 11)
