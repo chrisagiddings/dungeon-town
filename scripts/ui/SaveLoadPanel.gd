@@ -45,6 +45,11 @@ func _build_ui() -> void:
 	close_btn.pressed.connect(func(): hide())
 	header.add_child(close_btn)
 
+	var _dragger := DraggablePanel.new()
+	add_child(_dragger)
+	await get_tree().process_frame
+	_dragger.setup(header, "save_load", Vector2(440, 200))
+
 	vbox.add_child(_sep())
 
 	# Autosave row (load-only, not renameable or deleteable)

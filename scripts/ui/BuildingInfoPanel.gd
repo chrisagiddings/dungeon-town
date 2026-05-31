@@ -277,6 +277,12 @@ func _build_ui() -> void:
 	close_btn.pressed.connect(func(): EventBus.building_deselected.emit())
 	header.add_child(close_btn)
 
+	# Make panel draggable — call after header is built
+	var _dragger := DraggablePanel.new()
+	add_child(_dragger)
+	await get_tree().process_frame
+	_dragger.setup(header, "building_info", Vector2(10, 200))
+
 	_sub_label = Label.new()
 	_sub_label.add_theme_font_size_override("font_size", 11)
 	_sub_label.modulate = Color(0.75, 0.75, 0.75)

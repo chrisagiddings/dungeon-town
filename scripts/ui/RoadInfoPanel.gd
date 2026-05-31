@@ -69,6 +69,11 @@ func _build_ui() -> void:
 	close_btn.pressed.connect(func(): EventBus.road_tile_deselected.emit())
 	header.add_child(close_btn)
 
+	var _dragger := DraggablePanel.new()
+	add_child(_dragger)
+	await get_tree().process_frame
+	_dragger.setup(header, "road_info", Vector2(10, 300))
+
 	_tile_label = Label.new()
 	_tile_label.add_theme_font_size_override("font_size", 11)
 	_tile_label.modulate = Color(0.75, 0.75, 0.75)

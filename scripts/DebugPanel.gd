@@ -10,40 +10,74 @@ const PANEL_HEIGHT:  float = 270.0
 const MARGIN:        float = 10.0
 
 # ── State ─────────────────────────────────────────────────────────────────────
-var _log_output:  RichTextLabel
-var _log_lines:   Array[String] = []
-var _place_idx:   int    = 0
-var _place_btn:   Button = null
-var _road_btn:    Button = null
+var _log_output:   RichTextLabel
+var _log_lines:    Array[String] = []
+var _place_idx:    int    = 0
+var _place_btn:    Button = null
+var _road_btn:     Button = null
 var _map_size_btn: Button = null
+var _content_vbox: VBoxContainer = null
+var _minimize_btn: Button = null
 
 # ── Lifecycle ─────────────────────────────────────────────────────────────────
 
 func _ready() -> void:
 	_build_ui()
 	EventBus.debug_log_message.connect(_on_log)
+	await get_tree().process_frame
+	# Find the title_row (first child of outer vbox) and set up dragging
+	var outer := get_child(0) as VBoxContainer
+	if outer:
+		var title_row := outer.get_child(0) as HBoxContainer
+		var dragger := get_node_or_null("DraggablePanel") as DraggablePanel
+		if dragger and title_row:
+			var vp := get_viewport_rect()
+			dragger.setup(title_row, "debug_panel",
+				Vector2(vp.size.x - PANEL_WIDTH - MARGIN, vp.size.y - PANEL_HEIGHT - MARGIN))
+	# Restore minimized state
+	var minimized := UIStateManager.get_minimized("debug_panel", false)
+	if minimized:
+		_content_vbox.hide()
+		_minimize_btn.text = "▲"
 
 # ── UI Construction ───────────────────────────────────────────────────────────
 
 func _build_ui() -> void:
-	# Anchor to bottom-right corner
-	set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	offset_left   = -(PANEL_WIDTH + MARGIN)
-	offset_top    = -(PANEL_HEIGHT + MARGIN)
-	offset_right  = -MARGIN
-	offset_bottom = -MARGIN
-	custom_minimum_size = Vector2(PANEL_WIDTH, PANEL_HEIGHT)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)  # DraggablePanel takes over positioning
+	custom_minimum_size = Vector2(PANEL_WIDTH, 28)
 
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 5)
-	add_child(vbox)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 0)
+	add_child(outer)
 
-	# Title bar
+	# ── Title bar (drag handle + minimize) ────────────────────────────────────
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 4)
+	outer.add_child(title_row)
+
 	var title := Label.new()
 	title.text = "  Debug Panel"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 12)
 	title.modulate = Color(0.75, 0.80, 1.0)
-	vbox.add_child(title)
+	title_row.add_child(title)
+
+	_minimize_btn = Button.new()
+	_minimize_btn.text = "▼"
+	_minimize_btn.add_theme_font_size_override("font_size", 10)
+	_minimize_btn.custom_minimum_size = Vector2(24, 24)
+	_minimize_btn.pressed.connect(_on_minimize_toggle)
+	title_row.add_child(_minimize_btn)
+
+	# DraggablePanel attached to title row
+	var _dragger := DraggablePanel.new()
+	add_child(_dragger)
+
+	# ── Content (collapsible) ─────────────────────────────────────────────────
+	_content_vbox = VBoxContainer.new()
+	_content_vbox.add_theme_constant_override("separation", 5)
+	outer.add_child(_content_vbox)
+	var vbox := _content_vbox  # alias for the rest of the method
 
 	# Row 1 buttons
 	var row1 := HBoxContainer.new()
@@ -212,6 +246,14 @@ func _on_new_game() -> void:
 	SaveSystem.new_game(GameState.map_size)
 	if _map_size_btn:
 		_map_size_btn.text = GameState.get_map_size_name()
+
+func _on_minimize_toggle() -> void:
+	if _content_vbox == null:
+		return
+	var now_minimized := _content_vbox.visible
+	_content_vbox.visible = not now_minimized
+	_minimize_btn.text    = "▲" if now_minimized else "▼"
+	UIStateManager.save_minimized("debug_panel", now_minimized)
 
 func _on_save_load() -> void:
 	var panel: SaveLoadPanel = _find("SaveLoadPanel")

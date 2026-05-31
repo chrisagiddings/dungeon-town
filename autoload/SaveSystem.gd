@@ -217,6 +217,7 @@ func _collect_state() -> Dictionary:
 		"constructions":    constructions,
 		"adventurers":      spawner.get_save_data() if spawner else {},
 		"resources":        ResourceInventory.get_save_data(),
+		"ui_state":         UIStateManager.get_save_data(),
 	}
 
 # ── Deserialization ───────────────────────────────────────────────────────────
@@ -293,6 +294,7 @@ func _restore_state(data: Dictionary) -> void:
 		spawner.restore_from_save(data.get("adventurers", {}))
 
 	ResourceInventory.restore_from_save(data.get("resources", {}))
+	UIStateManager.restore_from_save(data.get("ui_state", {}))
 
 	# Sync nav grid passability after restoring buildings
 	if road_grid:
