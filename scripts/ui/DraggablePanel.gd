@@ -26,6 +26,10 @@ func setup(panel_key: String, default_pos: Vector2) -> void:
 	if _panel == null:
 		push_error("DraggablePanel: parent is not a Control")
 		return
+	# MOUSE_FILTER_STOP (PanelContainer default) silently swallows events so
+	# _unhandled_input never fires. PASS lets events through to _unhandled_input
+	# while child buttons (STOP) still consume their own clicks correctly.
+	_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	set_process(true)
 	set_process_unhandled_input(true)
 
