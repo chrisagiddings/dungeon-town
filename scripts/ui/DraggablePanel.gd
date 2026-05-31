@@ -42,8 +42,14 @@ func _process(_delta: float) -> void:
 		return  # not ready yet — retry next frame
 	_positioned = true
 	set_process(false)
-	var pos := UIStateManager.get_position(_panel_key, _default_pos) \
-		if UIStateManager.has_position(_panel_key) else _default_pos
+
+	var pos := _default_pos
+	if UIStateManager.has_position(_panel_key):
+		var saved := UIStateManager.get_position(_panel_key)
+		# Reject positions that are clearly from a broken session (stuck at 0,TOP_MARGIN)
+		var looks_broken := saved.x < 10.0 and saved.y < TOP_MARGIN + 10.0
+		if not looks_broken:
+			pos = saved
 	_apply_position(pos)
 
 func _unhandled_input(event: InputEvent) -> void:

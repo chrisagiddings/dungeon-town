@@ -38,7 +38,8 @@ func _ready() -> void:
 	var minimized := UIStateManager.get_minimized("debug_panel", false)
 	if minimized:
 		_content_vbox.hide()
-		_minimize_btn.text = "▲"
+		_minimize_btn.text    = "▲"
+		custom_minimum_size.y = 32.0
 
 # ── UI Construction ───────────────────────────────────────────────────────────
 
@@ -250,9 +251,11 @@ func _on_new_game() -> void:
 func _on_minimize_toggle() -> void:
 	if _content_vbox == null:
 		return
-	var now_minimized := _content_vbox.visible
-	_content_vbox.visible = not now_minimized
-	_minimize_btn.text    = "▲" if now_minimized else "▼"
+	var now_minimized := _content_vbox.visible  # true = currently visible → about to collapse
+	_content_vbox.visible  = not now_minimized
+	_minimize_btn.text     = "▲" if now_minimized else "▼"
+	# Shrink the panel to just the title bar when collapsed so no empty background shows
+	custom_minimum_size.y  = 32.0 if now_minimized else PANEL_HEIGHT
 	UIStateManager.save_minimized("debug_panel", now_minimized)
 
 func _on_save_load() -> void:
