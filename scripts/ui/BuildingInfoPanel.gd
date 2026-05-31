@@ -280,7 +280,6 @@ func _build_ui() -> void:
 	# Make panel draggable — call after header is built
 	var _dragger := DraggablePanel.new()
 	add_child(_dragger)
-	await get_tree().process_frame
 	_dragger.setup(header, "building_info", Vector2(10, 200))
 
 	_sub_label = Label.new()

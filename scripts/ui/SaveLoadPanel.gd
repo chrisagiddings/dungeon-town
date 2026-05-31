@@ -47,7 +47,6 @@ func _build_ui() -> void:
 
 	var _dragger := DraggablePanel.new()
 	add_child(_dragger)
-	await get_tree().process_frame
 	_dragger.setup(header, "save_load", Vector2(440, 200))
 
 	vbox.add_child(_sep())

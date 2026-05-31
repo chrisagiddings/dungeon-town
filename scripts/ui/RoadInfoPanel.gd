@@ -71,7 +71,6 @@ func _build_ui() -> void:
 
 	var _dragger := DraggablePanel.new()
 	add_child(_dragger)
-	await get_tree().process_frame
 	_dragger.setup(header, "road_info", Vector2(10, 300))
 
 	_tile_label = Label.new()
