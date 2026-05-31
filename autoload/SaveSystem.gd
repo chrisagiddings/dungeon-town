@@ -123,6 +123,7 @@ func new_game(map_size: int = GameState.MapSize.MEDIUM) -> void:
 	EconomyState.total_income   = 0
 	EconomyState.total_expenses = 0
 	EconomyState.transaction_log.clear()
+	EconomyState.reset_daily()
 
 	var grid:      BuildingGrid   = _find("BuildingGrid")
 	var road_grid: RoadGrid       = _find("RoadGrid")
@@ -219,6 +220,8 @@ func _collect_state() -> Dictionary:
 		"gold":             EconomyState.gold,
 		"total_income":     EconomyState.total_income,
 		"total_expenses":   EconomyState.total_expenses,
+		"today_income":     EconomyState.today_income,
+		"today_expenses":   EconomyState.today_expenses,
 		"buildings":        buildings,
 		"instance_counter": grid.get_instance_counter() if grid else 0,
 		"roads":            roads,
@@ -249,6 +252,8 @@ func _restore_state(data: Dictionary) -> void:
 	EconomyState.total_income   = int(data.get("total_income",   0))
 	EconomyState.total_expenses = int(data.get("total_expenses", 0))
 	EconomyState.transaction_log.clear()
+	EconomyState.today_income   = int(data.get("today_income",   0))
+	EconomyState.today_expenses = int(data.get("today_expenses", 0))
 
 	# ── Buildings ─────────────────────────────────────────────────────────────
 	var grid: BuildingGrid = _find("BuildingGrid")

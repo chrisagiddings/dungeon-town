@@ -7,7 +7,7 @@ class_name TopBarUI
 var _day_label:   Label
 var _time_label:  Label
 var _phase_label: Label
-var _gold_label:  Label
+var _gold_label:  Button   ## Clickable — opens TreasuryPanel
 var _speed_label: Label
 
 # ── Phase label colors ────────────────────────────────────────────────────────
@@ -48,8 +48,16 @@ func _build_ui() -> void:
 	_day_label   = _label("Day 1", 14)
 	_time_label  = _label("06:00 AM", 14)
 	_phase_label = _label("[Morning]", 14, PHASE_COLORS[0])
-	_gold_label  = _label("Gold: 500", 14, Color(1.0, 0.85, 0.20))
 	_speed_label = _label("Speed: 1x", 13, Color(0.8, 0.8, 0.8))
+
+	# Gold label is a clickable Button to open the Treasury panel
+	var gold_btn := Button.new()
+	gold_btn.text = "Gold: 500"
+	gold_btn.add_theme_font_size_override("font_size", 14)
+	gold_btn.flat = true
+	gold_btn.modulate = Color(1.0, 0.85, 0.20)
+	gold_btn.pressed.connect(_on_gold_pressed)
+	_gold_label = gold_btn  # reuse the label ref for text updates
 
 	hbox.add_child(_day_label)
 	_sep(hbox)
@@ -120,6 +128,11 @@ func _on_speed_changed(speed: float) -> void:
 func _on_paused(paused: bool) -> void:
 	_speed_label.text = "PAUSED" if paused else "Speed: %sx" % str(snappedf(GameState.sim_speed, 0.01))
 	_speed_label.modulate = Color(1.0, 0.5, 0.5) if paused else Color(0.8, 0.8, 0.8)
+
+func _on_gold_pressed() -> void:
+	var panel: TreasuryPanel = get_tree().root.find_child("TreasuryPanel", true, false)
+	if panel:
+		panel.open_toggle()
 
 func _on_stockpile_pressed() -> void:
 	var panel: StockpilePanel = get_tree().root.find_child("StockpilePanel", true, false)
