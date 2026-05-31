@@ -43,8 +43,8 @@ func _ready() -> void:
 # ── UI Construction ───────────────────────────────────────────────────────────
 
 func _build_ui() -> void:
-	set_anchors_preset(Control.PRESET_TOP_LEFT)  # DraggablePanel takes over positioning
-	custom_minimum_size = Vector2(PANEL_WIDTH, 28)
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	custom_minimum_size = Vector2(PANEL_WIDTH, PANEL_HEIGHT)
 
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 0)
