@@ -116,6 +116,17 @@ func _refresh() -> void:
 	_title_label.text  = data.display_name
 	_sub_label.text    = "Tier %d  ·  %s" % [data.tier, data.category.capitalize()]
 
+	# ── Construction check first — nothing else matters if building mid-build ──
+	if _manager != null and _manager.is_under_construction(_current_instance):
+		_show_construction_state()
+		return
+	# Lazy-refresh manager ref in case it was null during _ready()
+	if _manager == null:
+		_manager = get_tree().root.find_child("UpgradeManager", true, false) as UpgradeManager
+		if _manager != null and _manager.is_under_construction(_current_instance):
+			_show_construction_state()
+			return
+
 	if data.base_income > 0:
 		_income_label.text = "Income:   %d g/day" % data.base_income
 	elif data.income_per_guest > 0:
@@ -180,12 +191,6 @@ func _refresh() -> void:
 			_efficiency_label.visible  = true
 	else:
 		_efficiency_label.visible = false
-
-	# Under construction state
-	var under_construction: bool = _manager != null and _manager.is_under_construction(_current_instance)
-	if under_construction:
-		_show_construction_state()
-		return
 
 	# Storage buildings: show Open Stockpile button
 	var is_storage: bool = data != null and data.is_storage
