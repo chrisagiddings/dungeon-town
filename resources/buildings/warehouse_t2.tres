@@ -17,5 +17,6 @@ upgrade_to = "grand_warehouse_t3"
 upgrade_cost = 1500
 upgrade_resources = {"stone": 40, "wood": 30, "iron_ingot": 10}
 upgrade_time_days = 10
+is_storage = true
 placeholder_color = Color(0.55, 0.48, 0.35, 1)
 special_notes = "Storage capacity: 600 units. Multiple resource types tracked separately."

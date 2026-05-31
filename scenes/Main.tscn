@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/CameraRig.gd" id="2"]
@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/systems/RoadPlacer.gd" id="16"]
 [ext_resource type="Script" path="res://scripts/ui/RoadInfoPanel.gd" id="17"]
 [ext_resource type="Script" path="res://scripts/ui/SaveLoadPanel.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/ui/StockpilePanel.gd" id="21"]
 [ext_resource type="Script" path="res://scripts/systems/DungeonEntranceManager.gd" id="19"]
 [ext_resource type="Script" path="res://scripts/systems/ProductionManager.gd" id="20"]
 
@@ -89,6 +90,9 @@ script = ExtResource("17")
 
 [node name="SaveLoadPanel" type="PanelContainer" parent="UIRoot"]
 script = ExtResource("18")
+
+[node name="StockpilePanel" type="PanelContainer" parent="UIRoot"]
+script = ExtResource("21")
 
 [node name="DebugPanel" type="PanelContainer" parent="UIRoot"]
 script = ExtResource("8")

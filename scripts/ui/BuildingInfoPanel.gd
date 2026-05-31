@@ -24,6 +24,7 @@ var _construction_label: Label
 var _construction_bar:   ProgressBar
 var _town_name_row:      HBoxContainer
 var _town_name_edit:     LineEdit
+var _stockpile_btn:      Button
 var _demolish_btn:  Button
 var _confirm_row:   HBoxContainer
 
@@ -161,6 +162,10 @@ func _refresh() -> void:
 		_show_construction_state()
 		return
 
+	# Storage buildings: show Open Stockpile button
+	var is_storage: bool = data != null and data.is_storage
+	_stockpile_btn.visible = is_storage
+
 	# Town naming (Mayor's Hall T2 only)
 	var is_mayors_t2: bool = (data_id == "mayor_t2")
 	_town_name_row.visible = is_mayors_t2
@@ -193,6 +198,7 @@ func _show_construction_state() -> void:
 	_req_container.visible      = false
 	_upgrade_btn.visible        = false
 	_town_name_row.visible      = false
+	_stockpile_btn.visible      = false
 	_produces_label.visible     = false
 	_consumes_label.visible     = false
 	_quality_label.visible      = false
@@ -310,6 +316,16 @@ func _build_ui() -> void:
 
 	_add_sep(vbox)
 
+	# Open Stockpile button (storage buildings only)
+	_stockpile_btn = Button.new()
+	_stockpile_btn.text = "Open Stockpile →"
+	_stockpile_btn.add_theme_font_size_override("font_size", 11)
+	_stockpile_btn.custom_minimum_size.y = 28
+	_stockpile_btn.modulate = Color(0.75, 0.90, 1.0)
+	_stockpile_btn.visible = false
+	_stockpile_btn.pressed.connect(_on_open_stockpile)
+	vbox.add_child(_stockpile_btn)
+
 	# Town naming row (Mayor's Hall T2 only)
 	_town_name_row = HBoxContainer.new()
 	_town_name_row.add_theme_constant_override("separation", 6)
@@ -410,6 +426,13 @@ func _on_upgrade_pressed() -> void:
 	var data    := DataRegistry.get_building(data_id) as BuildingData
 	if data:
 		_manager.start_upgrade(_current_instance, data)
+
+func _on_open_stockpile() -> void:
+	var panel: StockpilePanel = get_tree().root.find_child("StockpilePanel", true, false)
+	if panel:
+		panel.show()
+		# Re-trigger the selection so StockpilePanel picks up the current building
+		panel._on_building_selected(_current_instance)
 
 func _on_town_name_submitted(new_name: String) -> void:
 	var trimmed := new_name.strip_edges()
