@@ -71,5 +71,8 @@ signal shortage_cleared(instance_id: String)
 signal game_saved(slot: int)
 signal game_loaded(slot: int)
 
+# ── Morale ────────────────────────────────────────────────────────────────────
+signal morale_changed(new_value: int, delta: int)
+
 # ── Debug / UI ───────────────────────────────────────────────────────────────
 signal debug_log_message(message: String)

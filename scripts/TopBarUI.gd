@@ -11,6 +11,7 @@ var _gold_label:   Button   ## Clickable — opens TreasuryPanel
 var _speed_label:  Label
 var _import_label:   Label    ## Import alert — hidden when no imports active
 var _shortage_btn:  Button   ## Shortage badge — shows halted building count
+var _morale_label:  Label    ## Town morale indicator
 
 # ── Phase label colors ────────────────────────────────────────────────────────
 const PHASE_COLORS: Dictionary = {
@@ -98,6 +99,13 @@ func _build_ui() -> void:
 	_shortage_btn.pressed.connect(_on_shortage_pressed)
 	hbox.add_child(_shortage_btn)
 
+	# Morale indicator
+	_sep(hbox)
+	_morale_label = Label.new()
+	_morale_label.add_theme_font_size_override("font_size", 12)
+	hbox.add_child(_morale_label)
+	_update_morale_label(GameState.town_morale)
+
 func _label(txt: String, size: int, color: Color = Color.WHITE) -> Label:
 	var l := Label.new()
 	l.text = txt
@@ -121,6 +129,7 @@ func _connect_signals() -> void:
 	EventBus.sim_speed_changed.connect(_on_speed_changed)
 	EventBus.sim_paused.connect(_on_paused)
 	EventBus.resource_imported.connect(_on_resource_imported)
+	EventBus.morale_changed.connect(func(v, _d): _update_morale_label(v))
 	EventBus.production_halted.connect(func(_a,_b): _on_shortage_changed())
 	EventBus.shortage_cleared.connect(func(_a): _on_shortage_changed())
 	EventBus.day_started.connect(func(_d): _on_shortage_changed())
@@ -166,6 +175,22 @@ func _on_shortage_pressed() -> void:
 	var panel: ShortagePanel = get_tree().root.find_child("ShortagePanel", true, false)
 	if panel:
 		panel.open_toggle()
+
+func _update_morale_label(value: int) -> void:
+	var icon: String
+	var col: Color
+	if value >= 80:
+		icon = "✨"; col = Color(0.4, 1.0, 0.6)
+	elif value >= 60:
+		icon = "😊"; col = Color(0.7, 1.0, 0.7)
+	elif value >= 40:
+		icon = "😐"; col = Color(0.9, 0.9, 0.6)
+	elif value >= 20:
+		icon = "😟"; col = Color(1.0, 0.65, 0.3)
+	else:
+		icon = "😠"; col = Color(1.0, 0.3, 0.3)
+	_morale_label.text    = "%s %d" % [icon, value]
+	_morale_label.modulate = col
 
 func _on_gold_pressed() -> void:
 	var panel: TreasuryPanel = get_tree().root.find_child("TreasuryPanel", true, false)
