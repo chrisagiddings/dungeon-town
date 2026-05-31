@@ -182,7 +182,7 @@ func _update_row(row: HBoxContainer, slot: int) -> void:
 
 	if info_lbl:
 		info_lbl.text = "— empty —" if empty else \
-			"%s  |  Day %d  |  %dg" % [info.get("name",""), info.get("day",0), info.get("gold",0)]
+			"%s  |  Day %d  |  %s" % [info.get("name",""), info.get("day",0), CurrencySystem.format(int(info.get("gold",0)), true)]
 
 	if name_edit:
 		if empty:

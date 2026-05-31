@@ -33,22 +33,22 @@ func open_toggle() -> void:
 # ── Refresh ───────────────────────────────────────────────────────────────────
 
 func _refresh() -> void:
-	_balance_label.text   = "Balance:   %d g" % EconomyState.gold
+	_balance_label.text   = "Balance:   %s" % CurrencySystem.format(EconomyState.gold)
 
 	var today_in:  int = EconomyState.today_income
 	var today_out: int = EconomyState.today_expenses
 	var today_net: int = today_in - today_out
 
-	_today_in_label.text  = "+%d g income today" % today_in
-	_today_out_label.text = "-%d g expenses today" % today_out
+	_today_in_label.text  = "+%s income today" % CurrencySystem.format(today_in, true)
+	_today_out_label.text = "-%s expenses today" % CurrencySystem.format(today_out, true)
 
 	var net_col: Color
 	if today_net > 0:
-		_net_label.text = "Net today: +%d g  ↑" % today_net
+		_net_label.text = "Net today: +%s  ↑" % CurrencySystem.format(today_net, true)
 		_trend_label.text = "↑ Profitable"
 		net_col = Color(0.3, 1.0, 0.4)
 	elif today_net < 0:
-		_net_label.text = "Net today: %d g  ↓" % today_net
+		_net_label.text = "Net today: -%s  ↓" % CurrencySystem.format(abs(today_net), true)
 		_trend_label.text = "↓ Running deficit"
 		net_col = Color(1.0, 0.35, 0.35)
 	else:
