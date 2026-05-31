@@ -4,11 +4,10 @@ class_name DraggablePanel
 ## Usage: add as child of the panel, call setup(title_node, panel_key, default_pos).
 ## Positions saved to UIStateManager and persisted in game saves.
 ##
-## Panels are clamped to remain below the TopBar and within the viewport.
+## Panels are clamped to stay within viewport and below the TopBar.
 
-## Pixels below the top bar that panels are not allowed to go above.
-## Matches TopBarUI.custom_minimum_size.y (36) + a small margin.
-const TOP_MARGIN: float = 44.0
+## Height of the TopBar — panels cannot be dragged above this Y value.
+const TOP_MARGIN: float = 48.0
 
 var _panel:       Control = null
 var _panel_key:   String  = ""
@@ -26,10 +25,13 @@ func setup(title_node: Control, panel_key: String, default_pos: Vector2) -> void
 		push_error("DraggablePanel: parent is not a Control")
 		return
 
+	# Switch to absolute positioning now — before deferred init fires
+	_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+
 	title_node.mouse_filter = Control.MOUSE_FILTER_STOP
 	title_node.gui_input.connect(_on_title_input)
 
-	# Defer initial positioning — viewport rect is unreliable during _ready()
+	# Use call_deferred so panel layout completes before we read its size
 	call_deferred("_init_position")
 
 func _init_position() -> void:
@@ -48,7 +50,6 @@ func _on_title_input(event: InputEvent) -> void:
 				_dragging    = true
 				_drag_origin = _get_mouse()
 				_pos_origin  = _panel.position
-				# Bring panel to front within its parent
 				var p := _panel.get_parent()
 				if p:
 					p.move_child(_panel, p.get_child_count() - 1)
@@ -62,13 +63,13 @@ func _on_title_input(event: InputEvent) -> void:
 func _apply_position(pos: Vector2) -> void:
 	if _panel == null:
 		return
-	var vp_size: Vector2 = _get_viewport_size()
-	var panel_size: Vector2 = _panel.size if _panel.size != Vector2.ZERO else _panel.custom_minimum_size
+	var vp_size: Vector2  = _get_root_size()
+	var panel_w: float    = maxf(_panel.size.x, _panel.custom_minimum_size.x, 50.0)
+	var panel_h: float    = maxf(_panel.size.y, _panel.custom_minimum_size.y, 28.0)
 	var clamped := Vector2(
-		clampf(pos.x, 0.0, maxf(0.0, vp_size.x - panel_size.x)),
-		clampf(pos.y, TOP_MARGIN, maxf(TOP_MARGIN, vp_size.y - 30.0))
+		clampf(pos.x, 0.0,        maxf(0.0, vp_size.x - panel_w)),
+		clampf(pos.y, TOP_MARGIN, maxf(TOP_MARGIN, vp_size.y - panel_h))
 	)
-	_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_panel.position = clamped
 
 func _get_mouse() -> Vector2:
@@ -76,7 +77,9 @@ func _get_mouse() -> Vector2:
 		return _panel.get_viewport().get_mouse_position()
 	return Vector2.ZERO
 
-func _get_viewport_size() -> Vector2:
-	if _panel and _panel.get_viewport():
-		return _panel.get_viewport().get_visible_rect().size
+func _get_root_size() -> Vector2:
+	## get_tree().root.size is available immediately — unlike get_viewport_rect()
+	## which returns zero during early init inside a CanvasLayer.
+	if _panel and _panel.get_tree():
+		return Vector2(_panel.get_tree().root.size)
 	return Vector2(1280, 720)

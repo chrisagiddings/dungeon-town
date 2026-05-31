@@ -30,9 +30,10 @@ func _ready() -> void:
 		var title_row := outer.get_child(0) as HBoxContainer
 		var dragger   := get_node_or_null("DraggablePanel") as DraggablePanel
 		if dragger and title_row:
-			# Default: bottom-right; DraggablePanel._init_position uses real viewport size
+			# Default: bottom-right corner using actual window size
+			var root_size: Vector2 = Vector2(get_tree().root.size) if get_tree() else Vector2(1280, 720)
 			dragger.setup(title_row, "debug_panel",
-				Vector2(1280.0 - PANEL_WIDTH - MARGIN, 720.0 - PANEL_HEIGHT - MARGIN))
+				Vector2(root_size.x - PANEL_WIDTH - MARGIN, root_size.y - PANEL_HEIGHT - MARGIN))
 	# Restore minimized state
 	var minimized := UIStateManager.get_minimized("debug_panel", false)
 	if minimized:
