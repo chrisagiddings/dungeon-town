@@ -83,6 +83,22 @@ func get_all() -> Dictionary:
 func get_display_name(id: String) -> String:
 	return DISPLAY_NAMES.get(id, id.capitalize().replace("_", " "))
 
+func calculate_daily_delta(grid: BuildingGrid) -> Dictionary:
+	## Returns expected daily net change per resource based on placed buildings.
+	## Positive = net gain (produces > consumes). Does not account for efficiency.
+	var delta: Dictionary = {}
+	if grid == null:
+		return delta
+	for placement in grid.get_placements():
+		var data: BuildingData = DataRegistry.get_building(placement.get("data_id", "")) as BuildingData
+		if data == null:
+			continue
+		for res_id in data.produces.keys():
+			delta[res_id] = delta.get(res_id, 0) + int(data.produces[res_id])
+		for res_id in data.consumes.keys():
+			delta[res_id] = delta.get(res_id, 0) - int(data.consumes[res_id])
+	return delta
+
 func clear() -> void:
 	_seed_resources()
 

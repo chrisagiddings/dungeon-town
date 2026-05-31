@@ -18,5 +18,6 @@ upgrade_cost = 600
 upgrade_resources = {"wood": 20, "stone": 15}
 upgrade_time_days = 5
 construction_days = 1
+is_storage = true
 placeholder_color = Color(0.55, 0.48, 0.35, 1)
 special_notes = "Storage capacity: 200 units total. Workers deposit production output here and collect inputs from here."

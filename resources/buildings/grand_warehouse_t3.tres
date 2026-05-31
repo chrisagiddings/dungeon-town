@@ -16,5 +16,6 @@ upgrade_from = "warehouse_t2"
 upgrade_cost = 4000
 upgrade_resources = {"stone": 80, "steel": 30, "iron_ingot": 40}
 upgrade_time_days = 15
+is_storage = true
 placeholder_color = Color(0.55, 0.48, 0.35, 1)
 special_notes = "Storage capacity: 2000 units. Provides full town stockpile overview. Worker routing efficiency greatly increased."
