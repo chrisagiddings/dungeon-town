@@ -65,6 +65,7 @@ signal resource_imported(resource_id: String, amount: int, cost: int)
 # ── Production ────────────────────────────────────────────────────────────────
 signal production_tick(instance_id: String, outputs: Dictionary)
 signal production_halted(instance_id: String, missing_resource_id: String)
+signal shortage_cleared(instance_id: String)
 
 # ── Save / Load ───────────────────────────────────────────────────────────────
 signal game_saved(slot: int)

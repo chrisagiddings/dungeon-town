@@ -4,7 +4,7 @@ class_name StockpilePanel
 ## Displays all resources grouped by category with current amounts, capacity bars,
 ## and expected daily net change. Updates live on resource_changed signal.
 
-const PANEL_W: float = 300.0
+const PANEL_W: float = 360.0
 const MARGIN:  float = 10.0
 
 ## Storage building IDs — buildings that trigger this panel
@@ -241,12 +241,47 @@ func _add_resource_row(res_id: String) -> void:
 	# Daily delta
 	var delta_lbl := Label.new()
 	delta_lbl.text = "—"
-	delta_lbl.custom_minimum_size.x = 52
+	delta_lbl.custom_minimum_size.x = 48
 	delta_lbl.add_theme_font_size_override("font_size", 10)
 	delta_lbl.modulate = Color(0.6, 0.6, 0.6)
 	row.add_child(delta_lbl)
 
-	_row_labels[res_id] = {"amount": amt_lbl, "bar": bar, "delta": delta_lbl}
+	# Import toggle (hidden for non-importable resources)
+	var can_trade: bool = ResourceInventory.is_importable(res_id)
+	var import_btn := Button.new()
+	import_btn.add_theme_font_size_override("font_size", 9)
+	import_btn.custom_minimum_size = Vector2(26, 18)
+	import_btn.toggle_mode = true
+	import_btn.text = "IMP"
+	import_btn.button_pressed = TradePolicy.can_import(res_id)
+	import_btn.visible = can_trade
+	import_btn.toggled.connect(func(on: bool): _on_import_toggled(res_id, on, import_btn))
+	row.add_child(import_btn)
+
+	# Export toggle (greyed out until export system is implemented — #159)
+	var export_btn := Button.new()
+	export_btn.add_theme_font_size_override("font_size", 9)
+	export_btn.custom_minimum_size = Vector2(26, 18)
+	export_btn.toggle_mode = true
+	export_btn.text = "EXP"
+	export_btn.button_pressed = TradePolicy.can_export(res_id)
+	export_btn.modulate = Color(0.7, 0.7, 0.7)  # greyed — system not yet live
+	export_btn.tooltip_text = "Export (coming in #159)"
+	export_btn.toggled.connect(func(on: bool): _on_export_toggled(res_id, on, export_btn))
+	row.add_child(export_btn)
+
+	_row_labels[res_id] = {
+		"amount": amt_lbl, "bar": bar, "delta": delta_lbl,
+		"import_btn": import_btn, "export_btn": export_btn,
+	}
+
+func _on_import_toggled(res_id: String, enabled: bool, btn: Button) -> void:
+	TradePolicy.set_import(res_id, enabled)
+	btn.modulate = Color.WHITE if enabled else Color(0.5, 0.5, 0.5)
+
+func _on_export_toggled(res_id: String, enabled: bool, btn: Button) -> void:
+	TradePolicy.set_export(res_id, enabled)
+	btn.modulate = Color.WHITE if enabled else Color(0.5, 0.5, 0.5)
 
 func _add_sep(parent: VBoxContainer) -> void:
 	var s := HSeparator.new()

@@ -28,6 +28,8 @@ DataRegistry="*res://autoload/DataRegistry.gd"
 SaveSystem="*res://autoload/SaveSystem.gd"
 ResourceInventory="*res://autoload/ResourceInventory.gd"
 ImportManager="*res://autoload/ImportManager.gd"
+ShortageTracker="*res://autoload/ShortageTracker.gd"
+TradePolicy="*res://autoload/TradePolicy.gd"
 UIStateManager="*res://autoload/UIStateManager.gd"
 
 [display]
