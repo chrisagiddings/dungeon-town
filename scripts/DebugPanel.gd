@@ -24,15 +24,6 @@ var _minimize_btn: Button = null
 func _ready() -> void:
 	_build_ui()
 	EventBus.debug_log_message.connect(_on_log)
-	# Set up dragging — DraggablePanel.call_deferred handles viewport timing
-	var outer := get_child(0) as VBoxContainer
-	if outer:
-		var title_row := outer.get_child(0) as HBoxContainer
-		var dragger   := get_node_or_null("DraggablePanel") as DraggablePanel
-		if dragger:
-			# DraggablePanel._process waits for a valid viewport size before placing;
-			# default is bottom-right for 1280×720 — clamped to actual size at runtime.
-			dragger.setup("debug_panel", DraggablePanel.Anchor.BOTTOM_RIGHT)
 	# Restore minimized state
 	var minimized := UIStateManager.get_minimized("debug_panel", false)
 	if minimized:
@@ -69,9 +60,10 @@ func _build_ui() -> void:
 	_minimize_btn.pressed.connect(_on_minimize_toggle)
 	title_row.add_child(_minimize_btn)
 
-	# DraggablePanel attached to title row
+	# DraggablePanel — must be set up here (same pattern as all other panels)
 	var _dragger := DraggablePanel.new()
 	add_child(_dragger)
+	_dragger.setup("debug_panel", DraggablePanel.Anchor.BOTTOM_RIGHT)
 
 	# ── Content (collapsible) ─────────────────────────────────────────────────
 	_content_vbox = VBoxContainer.new()
