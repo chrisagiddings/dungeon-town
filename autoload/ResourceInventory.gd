@@ -18,6 +18,25 @@ const RESOURCE_IDS: Array[String] = [
 	"steel", "coal", "arcane_dust", "crystal", "fine_cloth", "basic_potions",
 ]
 
+## Base market price in copper per unit. Import costs 2× this.
+## Price 0 = non-importable (dungeon/rare materials only).
+const BASE_PRICES: Dictionary = {
+	"grain":         20,   "wood":          15,   "stone":         15,
+	"herbs":         30,   "leather":       25,   "iron_ore":      40,
+	"iron_ingot":    80,   "ale":           35,   "bread":         25,
+	"cloth":         45,   "rope_lumber":   30,   "steel":        200,
+	"coal":          50,   "arcane_dust":    0,   "crystal":        0,
+	"fine_cloth":   120,   "basic_potions": 60,   "carved_stone":  50,
+	"water":         10,   "firewood":      12,
+}
+
+static func is_importable(resource_id: String) -> bool:
+	return BASE_PRICES.get(resource_id, 0) > 0
+
+static func get_import_price(resource_id: String) -> int:
+	## Import costs 2× base market price
+	return BASE_PRICES.get(resource_id, 0) * 2
+
 ## Human-readable display names per resource id
 const DISPLAY_NAMES: Dictionary = {
 	"grain":        "Grain",

@@ -30,9 +30,10 @@ var current_hour: float = 6.0          ## Starts at 6 AM
 var current_phase: Phase = Phase.MORNING
 var is_paused: bool = false
 var sim_speed: float = 1.0
-var town_name: String = "Dungeon Town"
-var map_size:  int = MapSize.MEDIUM
-var grid_size: int = MAP_GRID_SIZES[MapSize.MEDIUM]
+var town_name:       String = "Dungeon Town"
+var map_size:        int    = MapSize.MEDIUM
+var grid_size:       int    = MAP_GRID_SIZES[MapSize.MEDIUM]
+var imports_enabled: bool   = true   ## Set false to block auto-import (challenge mode)
 
 var dungeon_entrance_origin: Vector2i = Vector2i(-1, -1)  ## -1 = not yet placed
 var dungeon_entrance_size:   Vector2i = Vector2i(3, 3)

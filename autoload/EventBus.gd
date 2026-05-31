@@ -60,6 +60,7 @@ signal road_upgraded(tile: Vector2i, new_tier: int)
 # ── Resources ─────────────────────────────────────────────────────────────────
 signal resource_changed(resource_id: String, new_amount: int, delta: int)
 signal resource_depleted(resource_id: String)
+signal resource_imported(resource_id: String, amount: int, cost: int)
 
 # ── Production ────────────────────────────────────────────────────────────────
 signal production_tick(instance_id: String, outputs: Dictionary)

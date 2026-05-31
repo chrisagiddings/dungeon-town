@@ -15,7 +15,8 @@ func before_each() -> void:
 	add_child_autofree(_pm)
 
 func after_each() -> void:
-	GameState.current_day = _saved_day
+	GameState.current_day     = _saved_day
+	GameState.imports_enabled = true  # restore after any test that disabled it
 
 # ── Basic production ──────────────────────────────────────────────────────────
 
@@ -86,6 +87,7 @@ func test_bakery_consumes_grain_and_produces_bread() -> void:
 # ── Shortage / halt ───────────────────────────────────────────────────────────
 
 func test_smelter_halts_when_no_iron_ore() -> void:
+	GameState.imports_enabled = false  # test expects halt, not import
 	var data := DataRegistry.get_building("smelter_t1") as BuildingData
 	if data == null: return
 	# No iron ore added — should not produce
@@ -94,6 +96,7 @@ func test_smelter_halts_when_no_iron_ore() -> void:
 	assert_eq(ResourceInventory.get_amount("iron_ingot"), 0, "Smelter should not produce without input")
 
 func test_smelter_halt_emits_production_halted_signal() -> void:
+	GameState.imports_enabled = false  # test expects halt, not import
 	var data := DataRegistry.get_building("smelter_t1") as BuildingData
 	if data == null: return
 	_grid.reserve(Vector2i(0, 0), data.footprint, "smelter_t1", "production")
@@ -121,6 +124,7 @@ func test_production_tick_emitted_on_success() -> void:
 	assert_signal_emitted(EventBus, "production_tick")
 
 func test_production_tick_not_emitted_on_halt() -> void:
+	GameState.imports_enabled = false  # test expects halt, not import
 	var data := DataRegistry.get_building("smelter_t1") as BuildingData
 	if data == null: return
 	_grid.reserve(Vector2i(0, 0), data.footprint, "smelter_t1", "production")
