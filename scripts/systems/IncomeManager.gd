@@ -55,6 +55,10 @@ func _on_day_started(_day: int) -> void:
 		if data == null:
 			continue
 
+		# Skip disabled buildings (no income, no upkeep while paused)
+		if not placement.get("enabled", true):
+			continue
+
 		# Skip buildings under construction
 		if _manager != null and _manager.is_under_construction(instance_id):
 			continue

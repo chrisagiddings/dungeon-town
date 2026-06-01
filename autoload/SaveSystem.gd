@@ -180,6 +180,7 @@ func _collect_state() -> Dictionary:
 				"origin":      [origin.x, origin.y],
 				"footprint":   [footprint.x, footprint.y],
 				"category":    p["category"],
+				"enabled":     p.get("enabled", true),
 			})
 
 	var roads: Array = []
@@ -276,6 +277,9 @@ func _restore_state(data: Dictionary) -> void:
 				b["data_id"],
 				b["category"]
 			)
+			# Restore enabled/disabled state; older saves default to true
+			if not b.get("enabled", true):
+				grid.set_building_enabled(b["instance_id"], false)
 
 	# ── Roads ─────────────────────────────────────────────────────────────────
 	var road_grid: RoadGrid = _find("RoadGrid")

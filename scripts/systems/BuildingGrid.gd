@@ -38,6 +38,7 @@ func reserve(origin: Vector2i, footprint: Vector2i, data_id: String, category: S
 		"origin":      origin,
 		"footprint":   footprint,
 		"category":    category,
+		"enabled":     true,
 	})
 	EventBus.building_placed.emit(instance_id, origin)
 	EventBus.debug_log_message.emit("Building placed: %s at %s" % [instance_id, origin])
@@ -95,6 +96,21 @@ func is_in_bounds(origin: Vector2i, footprint: Vector2i) -> bool:
 		return false
 	return true
 
+func is_building_enabled(instance_id: String) -> bool:
+	## Returns false only when explicitly disabled; defaults to true (safe for old saves).
+	for p in _placements:
+		if p["instance_id"] == instance_id:
+			return p.get("enabled", true)
+	return true
+
+func set_building_enabled(instance_id: String, enabled: bool) -> void:
+	## Toggle a building on or off. Emits building_toggled so other systems react.
+	for p in _placements:
+		if p["instance_id"] == instance_id:
+			p["enabled"] = enabled
+			EventBus.building_toggled.emit(instance_id, enabled)
+			return
+
 func update_grid_size() -> void:
 	GRID_SIZE = GameState.grid_size
 
@@ -121,4 +137,5 @@ func restore_placement(instance_id: String, origin: Vector2i, footprint: Vector2
 		"origin":      origin,
 		"footprint":   footprint,
 		"category":    category,
+		"enabled":     true,
 	})
