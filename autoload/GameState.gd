@@ -31,6 +31,7 @@ var current_phase: Phase = Phase.MORNING
 var is_paused: bool = false
 var sim_speed: float = 1.0
 var town_name:       String = "Dungeon Town"
+var town_morale:     int    = 50  ## 0–100; 50 = neutral starting point
 var map_size:        int    = MapSize.MEDIUM
 var grid_size:       int    = MAP_GRID_SIZES[MapSize.MEDIUM]
 var imports_enabled: bool   = true   ## Set false to block auto-import (challenge mode)

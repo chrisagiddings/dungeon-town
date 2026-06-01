@@ -116,6 +116,7 @@ func new_game(map_size: int = GameState.MapSize.MEDIUM) -> void:
 	GameState.current_hour  = 6.0
 	GameState.sim_speed     = 1.0
 	GameState.town_name     = "Dungeon Town"
+	GameState.town_morale             = 50
 	GameState.dungeon_entrance_origin = Vector2i(-1, -1)
 	GameState.dungeon_entrance_size   = Vector2i(3, 3)
 
@@ -214,6 +215,7 @@ func _collect_state() -> Dictionary:
 		"save_name":        default_name,
 		"town_name":        GameState.town_name,
 		"map_size":         GameState.map_size,
+		"town_morale":      GameState.town_morale,
 		"grid_size":        GameState.grid_size,
 		"dungeon_entrance_origin": [GameState.dungeon_entrance_origin.x, GameState.dungeon_entrance_origin.y],
 		"dungeon_entrance_size":   [GameState.dungeon_entrance_size.x,   GameState.dungeon_entrance_size.y],
