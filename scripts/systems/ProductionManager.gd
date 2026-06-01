@@ -34,6 +34,10 @@ func _tick_building(placement: Dictionary) -> void:
 	if data == null or data.produces.is_empty():
 		return
 
+	# Skip disabled buildings
+	if not placement.get("enabled", true):
+		return
+
 	# Skip buildings under construction or upgrade
 	if _manager != null and _manager.is_under_construction(instance_id):
 		return

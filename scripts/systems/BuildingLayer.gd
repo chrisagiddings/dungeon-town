@@ -11,6 +11,8 @@ const LABEL_SHADOW:       Color = Color(0.0, 0.0, 0.0, 0.7)
 const CONSTRUCTION_COLOR: Color = Color(0.72, 0.68, 0.42, 0.85)
 const SHORTAGE_BORDER:    Color = Color(1.0, 0.50, 0.05, 0.95)  ## Amber outline on halted buildings
 const SHORTAGE_TINT:      Color = Color(1.0, 0.65, 0.15, 0.20)  ## Subtle amber overlay on tile fill
+const DISABLED_TINT:      Color = Color(0.45, 0.45, 0.45, 0.85) ## Gray overlay on paused buildings
+const DISABLED_BORDER:    Color = Color(0.35, 0.35, 0.35, 0.70) ## Gray border on paused buildings
 
 var _grid:    BuildingGrid   = null
 var _manager: UpgradeManager = null
@@ -31,6 +33,7 @@ func _ready() -> void:
 	EventBus.building_construction_completed.connect(_on_redraw_trigger.bind(""))
 	EventBus.production_halted.connect(_on_redraw_trigger.bind("", ""))
 	EventBus.shortage_cleared.connect(_on_redraw_trigger.bind(""))
+	EventBus.building_toggled.connect(_on_redraw_trigger)
 
 func _on_redraw_trigger(_a = null, _b = null, _c = null) -> void:
 	queue_redraw()
@@ -58,6 +61,7 @@ func _draw() -> void:
 		var label:    String
 		var sublabel: String = ""
 
+		var is_enabled:  bool = placement.get("enabled", true)
 		var in_shortage: bool = ShortageTracker.is_in_shortage(instance_id)
 
 		if under_construction:
@@ -66,6 +70,12 @@ func _draw() -> void:
 			var kind: String = _manager.get_all_constructions().get(instance_id, {}).get("kind", "build")
 			sublabel = ("Upgrading... (%dd)" if kind == "upgrade" else "Building... (%dd)") % days
 			label = name
+		elif not is_enabled:
+			# Paused — gray wash; shortage state is suppressed while disabled
+			var base_color: Color = data.placeholder_color if data else PlaceholderColors.get_building_color(placement.get("category", ""))
+			color   = base_color.lerp(DISABLED_TINT, 0.65)
+			sublabel = "⏸ Paused"
+			label   = name
 		elif in_shortage:
 			color = (data.placeholder_color if data else PlaceholderColors.get_building_color(placement.get("category", "")))
 			color = color.lerp(SHORTAGE_TINT, 0.5)  # blend with amber tint
@@ -77,7 +87,7 @@ func _draw() -> void:
 			color = data.placeholder_color if data else PlaceholderColors.get_building_color(placement.get("category", ""))
 			label = name
 
-		_draw_footprint(placement["origin"] as Vector2i, placement["footprint"] as Vector2i, color, label, sublabel, in_shortage)
+		_draw_footprint(placement["origin"] as Vector2i, placement["footprint"] as Vector2i, color, label, sublabel, in_shortage and is_enabled)
 
 # ── Drawing ───────────────────────────────────────────────────────────────────
 

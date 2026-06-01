@@ -13,6 +13,7 @@ func _ready() -> void:
 	EventBus.production_tick.connect(_on_production_tick)
 	EventBus.building_demolished.connect(_on_building_removed)
 	EventBus.building_construction_cancelled.connect(_on_building_removed)
+	EventBus.building_toggled.connect(_on_building_toggled)
 	EventBus.game_loaded.connect(func(_s): clear())
 	EventBus.debug_log_message.emit("ShortageTracker: ready")
 
@@ -45,5 +46,11 @@ func _on_production_tick(instance_id: String, _outputs: Dictionary) -> void:
 
 func _on_building_removed(instance_id: String) -> void:
 	if _shortages.has(instance_id):
+		_shortages.erase(instance_id)
+		EventBus.shortage_cleared.emit(instance_id)
+
+func _on_building_toggled(instance_id: String, enabled: bool) -> void:
+	## When a building is disabled, any active shortage is moot — clear it.
+	if not enabled and _shortages.has(instance_id):
 		_shortages.erase(instance_id)
 		EventBus.shortage_cleared.emit(instance_id)

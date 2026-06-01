@@ -74,5 +74,8 @@ signal game_loaded(slot: int)
 # ── Morale ────────────────────────────────────────────────────────────────────
 signal morale_changed(new_value: int, delta: int)
 
+# ── Building toggle ───────────────────────────────────────────────────────────
+signal building_toggled(instance_id: String, enabled: bool)
+
 # ── Debug / UI ───────────────────────────────────────────────────────────────
 signal debug_log_message(message: String)

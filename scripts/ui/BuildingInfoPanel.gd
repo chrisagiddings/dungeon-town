@@ -26,7 +26,8 @@ var _construction_bar:   ProgressBar
 var _town_name_row:      HBoxContainer
 var _town_name_edit:     LineEdit
 var _stockpile_btn:      Button
-var _demolish_btn:  Button
+var _toggle_btn:     Button   ## Pause / Resume toggle
+var _demolish_btn:   Button
 var _confirm_row:   HBoxContainer
 
 # ── State ─────────────────────────────────────────────────────────────────────
@@ -217,6 +218,19 @@ func _refresh() -> void:
 	if is_mayors_t2:
 		_town_name_edit.text = GameState.town_name
 
+	# Pause / Resume toggle — hidden for special/fixed buildings (dungeon entrance, etc.)
+	if data.fixed_position:
+		_toggle_btn.visible = false
+	else:
+		var is_enabled: bool = _grid.is_building_enabled(_current_instance)
+		_toggle_btn.visible = true
+		if is_enabled:
+			_toggle_btn.text     = "⏸  Pause Building"
+			_toggle_btn.modulate = Color(1.0, 0.70, 0.25)
+		else:
+			_toggle_btn.text     = "▶  Resume Building"
+			_toggle_btn.modulate = Color(0.35, 1.0, 0.55)
+
 	# Upgrade / no upgrade
 	if data.upgrade_to != "":
 		_show_upgrade_requirements(data)
@@ -248,6 +262,7 @@ func _show_construction_state() -> void:
 	_upgrade_btn.visible        = false
 	_town_name_row.visible      = false
 	_stockpile_btn.visible      = false
+	_toggle_btn.visible         = false
 	_efficiency_label.visible   = false
 	_produces_label.visible     = false
 	_consumes_label.visible     = false
@@ -437,6 +452,14 @@ func _build_ui() -> void:
 
 	_add_sep(vbox)
 
+	# Pause / Resume toggle
+	_toggle_btn = Button.new()
+	_toggle_btn.add_theme_font_size_override("font_size", 11)
+	_toggle_btn.custom_minimum_size.y = 28
+	_toggle_btn.visible = false
+	_toggle_btn.pressed.connect(_on_toggle_building)
+	vbox.add_child(_toggle_btn)
+
 	# Cancel construction (shown only during construction/upgrade)
 	_cancel_btn = Button.new()
 	_cancel_btn.text = "Cancel Construction"
@@ -480,6 +503,13 @@ func _build_ui() -> void:
 	_confirm_row.add_child(cancel_btn)
 
 # ── Button callbacks ──────────────────────────────────────────────────────────
+
+func _on_toggle_building() -> void:
+	if _current_instance.is_empty() or _grid == null:
+		return
+	var currently_enabled: bool = _grid.is_building_enabled(_current_instance)
+	_grid.set_building_enabled(_current_instance, not currently_enabled)
+	_refresh()
 
 func _on_upgrade_pressed() -> void:
 	if _manager == null or _grid == null:
