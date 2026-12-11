@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "barbarian"
+display_name = "Barbarian"
+class_label = "Barbarian"
+description = "Primal fury and raw endurance."
+base_hp = 135
+base_attack = 14
+base_defense = 5
+dungeon_roles = Array[String](["dps"])
+key_needs = {"tavern": 2, "lodging": 1}
+attraction_buildings = {"tavern": 1}
+weapon_access_tier = "martial"
+weapon_access = Array[String](["club", "dagger", "handaxe", "javelin", "mace", "quarterstaff", "sickle", "spear", "dart", "light_crossbow", "shortbow", "sling", "battleaxe", "flail", "glaive", "greataxe", "greatsword", "halberd", "longsword", "maul", "morningstar", "pike", "rapier", "scimitar", "shortsword", "trident", "warhammer", "war_pick", "whip", "hand_crossbow", "heavy_crossbow", "longbow"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["greataxe", "handaxe", "javelin"])
+magic_tier = "none"
+starting_spells = Array[String]([])
+subclasses = Array[String](["Berserker", "Totem Warrior", "Stormborn", "Oni-blooded"])
+subclass_evolutions = {"Berserker": Array[String](["Warbringer", "Juggernaut"]), "Totem Warrior": Array[String](["Spirit Chieftain", "Beast Avatar"]), "Stormborn": Array[String](["Thunder King", "Storm Titan"]), "Oni-blooded": Array[String](["Demon King's Heir", "Demon Tamer"])}
+starting_gold_min = 500
+starting_gold_max = 1500
+starting_gear = {"weapon": "Greataxe", "offhand": "Handaxe", "armor": "Hide Armor", "trinket": "Bone Charm"}
+first_names = Array[String](["Thokk", "Ragna", "Ulf", "Hilda", "Krag"])
+last_names = Array[String](["Bloodaxe", "Skullsplitter", "Wolfhide", "Thunderfist"])
+placeholder_color = Color(0.55, 0.27, 0.07, 1)

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "druid"
+display_name = "Druid"
+class_label = "Druid"
+description = "Keeper of the old ways, shaped by nature."
+base_hp = 85
+base_attack = 10
+base_defense = 5
+dungeon_roles = Array[String](["healer", "control"])
+key_needs = {"herb_garden": 1, "nature_shrine": 1}
+attraction_buildings = {"herb_garden": 1, "nature_shrine": 1}
+weapon_access_tier = "druidic"
+weapon_access = Array[String](["club", "dagger", "javelin", "mace", "quarterstaff", "scimitar", "sickle", "sling", "spear", "dart"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["quarterstaff", "scimitar"])
+magic_tier = "full"
+starting_spells = Array[String](["entangle", "cure_wounds", "healing_word", "wild_shape"])
+subclasses = Array[String](["Circle of the Land", "Circle of the Moon", "Circle of Thorns", "Spirit Medium"])
+subclass_evolutions = {"Circle of the Land": Array[String](["Archdruid", "Worldroot Keeper"]), "Circle of the Moon": Array[String](["Primal Beast", "Moon Avatar"]), "Circle of Thorns": Array[String](["Thorn Sovereign", "Plague Druid"]), "Spirit Medium": Array[String](["Spirit Oracle", "Spirit Caller"])}
+starting_gold_min = 600
+starting_gold_max = 1500
+starting_gear = {"weapon": "Quarterstaff", "offhand": "Totem", "armor": "Hide Armor", "trinket": "Mistletoe Sprig"}
+first_names = Array[String](["Briar", "Oren", "Fern", "Tamsin", "Alder"])
+last_names = Array[String](["Mossbrook", "Wildgrove", "Thornwood", "Rootsong"])
+placeholder_color = Color(0.45, 0.7, 0.25, 1)

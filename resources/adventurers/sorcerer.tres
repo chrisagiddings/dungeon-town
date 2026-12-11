@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "sorcerer"
+display_name = "Sorcerer"
+class_label = "Sorcerer"
+description = "Innate magic that runs in the blood."
+base_hp = 72
+base_attack = 13
+base_defense = 3
+dungeon_roles = Array[String](["dps"])
+key_needs = {"arcane": 1, "lodging": 1}
+attraction_buildings = {"arcane": 1, "lodging": 3}
+weapon_access_tier = "arcane"
+weapon_access = Array[String](["dagger", "quarterstaff", "dart", "light_crossbow", "sling"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["dagger", "light_crossbow"])
+magic_tier = "full"
+starting_spells = Array[String](["firebolt", "frost_lance", "misty_step", "light"])
+subclasses = Array[String](["Draconic Bloodline", "Wild Magic", "Storm Soul", "Otherworlder"])
+subclass_evolutions = {"Draconic Bloodline": Array[String](["Dragon Ascendant", "Dragon Speaker"]), "Wild Magic": Array[String](["Chaos Incarnate", "Surge Master"]), "Storm Soul": Array[String](["Tempest", "Storm Titan"]), "Otherworlder": Array[String](["Hero of Another World", "Demon Lord of Another World"])}
+starting_gold_min = 1500
+starting_gold_max = 3000
+starting_gear = {"weapon": "Dagger", "offhand": "Crystal Orb", "armor": "Silk Robes", "trinket": "Ancestral Pendant"}
+first_names = Array[String](["Zephyr", "Ember", "Kael", "Lyra", "Soren"])
+last_names = Array[String](["Flamebrand", "Stormblood", "Ashborn", "Wyrmkin"])
+placeholder_color = Color(0.85, 0.2, 0.45, 1)

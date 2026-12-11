@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "bard"
+display_name = "Bard"
+class_label = "Bard"
+description = "Performer whose magic is music and story."
+base_hp = 80
+base_attack = 9
+base_defense = 5
+dungeon_roles = Array[String](["support", "scout"])
+key_needs = {"tavern": 2, "lodging": 1}
+attraction_buildings = {"tavern": 2, "bardic_college": 1}
+weapon_access_tier = "finesse"
+weapon_access = Array[String](["club", "dagger", "handaxe", "javelin", "mace", "quarterstaff", "sickle", "spear", "dart", "light_crossbow", "shortbow", "sling", "longsword", "rapier", "shortsword", "hand_crossbow"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["rapier", "hand_crossbow"])
+magic_tier = "half"
+starting_spells = Array[String](["bardic_inspiration", "healing_word", "inspire_courage", "blind"])
+subclasses = Array[String](["College of Lore", "College of Valor", "College of Whispers", "Idol"])
+subclass_evolutions = {"College of Lore": Array[String](["Loremaster", "Spellsinger"]), "College of Valor": Array[String](["Battle Skald", "War Chanter"]), "College of Whispers": Array[String](["Spymaster", "Puppetmaster"]), "Idol": Array[String](["Legendary Diva", "Siren"])}
+starting_gold_min = 1000
+starting_gold_max = 2500
+starting_gear = {"weapon": "Rapier", "offhand": "Lute", "armor": "Leather Armor", "trinket": "Songbook"}
+first_names = Array[String](["Jasper", "Melody", "Finnick", "Rosalind", "Dandre"])
+last_names = Array[String](["Silvertongue", "Lightfoot", "Ballad", "Merriweather"])
+placeholder_color = Color(0.95, 0.55, 0.8, 1)

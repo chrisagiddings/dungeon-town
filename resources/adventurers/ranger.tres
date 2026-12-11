@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "ranger"
+display_name = "Ranger"
+class_label = "Ranger"
+description = "Wilderness tracker and archer."
+base_hp = 95
+base_attack = 11
+base_defense = 6
+dungeon_roles = Array[String](["scout", "dps"])
+key_needs = {"fletcher": 2, "hunters_lodge": 1}
+attraction_buildings = {"hunters_lodge": 1, "fletcher": 1}
+weapon_access_tier = "martial"
+weapon_access = Array[String](["club", "dagger", "handaxe", "javelin", "mace", "quarterstaff", "sickle", "spear", "dart", "light_crossbow", "shortbow", "sling", "battleaxe", "flail", "glaive", "greataxe", "greatsword", "halberd", "longsword", "maul", "morningstar", "pike", "rapier", "scimitar", "shortsword", "trident", "warhammer", "war_pick", "whip", "hand_crossbow", "heavy_crossbow", "longbow"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["longbow", "shortsword", "shortbow"])
+magic_tier = "half"
+starting_spells = Array[String](["hunters_mark", "detect_traps", "light"])
+subclasses = Array[String](["Hunter", "Beastbond", "Shadow Stalker", "Spirit Archer"])
+subclass_evolutions = {"Hunter": Array[String](["Apex Hunter", "Monster Slayer"]), "Beastbond": Array[String](["Beast Lord", "Chimera Rider"]), "Shadow Stalker": Array[String](["Nightstalker", "Ghost Hunter"]), "Spirit Archer": Array[String](["Celestial Archer", "Storm Archer"])}
+starting_gold_min = 1000
+starting_gold_max = 2000
+starting_gear = {"weapon": "Longbow", "offhand": "Shortsword", "armor": "Studded Leather", "trinket": "Quiver of Arrows"}
+first_names = Array[String](["Faelan", "Ashe", "Rowan", "Sylva", "Thorne"])
+last_names = Array[String](["Greenmantle", "Swiftarrow", "Oakheart", "Farstrider"])
+placeholder_color = Color(0.2, 0.55, 0.2, 1)
