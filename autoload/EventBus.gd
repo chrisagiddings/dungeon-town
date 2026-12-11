@@ -26,6 +26,9 @@ signal toast_requested(message: String, category: String)
 # ── Dungeon ───────────────────────────────────────────────────────────────────
 signal dungeon_run_started(adventurer_id: String)
 signal dungeon_run_completed(adventurer_id: String, loot: Dictionary)
+signal dungeon_log(line: String)  # combat log line (BBCode) for the dungeon sidebar
+signal dungeon_party_updated(party: Array, mobs: Array, room_index: int)
+signal dungeon_party_run_finished(result: Dictionary)
 
 # ── Simulation ────────────────────────────────────────────────────────────────
 signal sim_speed_changed(new_speed: float)
@@ -87,6 +90,9 @@ signal morale_changed(new_value: int, delta: int)
 
 # ── Building toggle ───────────────────────────────────────────────────────────
 signal building_toggled(instance_id: String, enabled: bool)
+
+# ── View mode ─────────────────────────────────────────────────────────────────
+signal view_mode_changed(mode: int)  # ViewModeController.ViewMode value
 
 # ── Debug / UI ───────────────────────────────────────────────────────────────
 signal debug_log_message(message: String)

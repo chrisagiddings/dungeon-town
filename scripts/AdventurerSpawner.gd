@@ -160,6 +160,18 @@ func get_idle_adventurer() -> String:
 			return id
 	return ""
 
+func get_idle_adventurers(max_count: int) -> Array[String]:
+	## Up to max_count idle adventurer IDs, oldest first (dungeon party picker).
+	var out: Array[String] = []
+	var ids: Array = _adventurers.keys()
+	ids.sort()
+	for id in ids:
+		if out.size() >= max_count:
+			break
+		if not _adventurers[id].in_dungeon:
+			out.append(str(id))
+	return out
+
 func get_active_count() -> int:
 	return _adventurers.size()
 

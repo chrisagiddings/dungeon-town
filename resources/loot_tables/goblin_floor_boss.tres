@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LootTableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/LootTableData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "goblin_floor_boss"
+display_name = "Warren Captain Hoard"
+guaranteed_gold_min = 0
+guaranteed_gold_max = 0
+item_rolls = 2
+item_entries = [{"item_id": "rare_gear", "weight": 3, "count_min": 1, "count_max": 1}, {"item_id": "gemstone", "weight": 3, "count_min": 1, "count_max": 2}, {"item_id": "uncommon_gear", "weight": 2, "count_min": 1, "count_max": 1}]

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LootTableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/LootTableData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "giant_spider"
+display_name = "Giant Spider Drops"
+guaranteed_gold_min = 0
+guaranteed_gold_max = 0
+item_rolls = 1
+item_entries = [{"item_id": "", "weight": 2, "count_min": 1, "count_max": 1}, {"item_id": "spider_silk", "weight": 5, "count_min": 1, "count_max": 2}, {"item_id": "minor_potion", "weight": 1, "count_min": 1, "count_max": 1}]
