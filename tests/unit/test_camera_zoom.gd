@@ -105,7 +105,7 @@ func test_pinch_zooms_at_the_cursor() -> void:
 func test_pinch_respects_limits() -> void:
 	_pinch(100.0)
 	assert_eq(_cam.zoom.x, CameraRig.ZOOM_MAX)
-	_pinch(0.0001)
+	_pinch(0.000001)
 	assert_eq(_cam.zoom.x, CameraRig.ZOOM_MIN)
 
 func test_two_finger_scroll_pans_without_zooming() -> void:
