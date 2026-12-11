@@ -231,3 +231,34 @@ func test_toast_stack_is_centred_on_screen() -> void:
 	assert_lte(r.end.x, vp.size.x, "Right edge on screen")
 	assert_almost_eq(r.get_center().x, vp.size.x / 2.0, 1.0, "Centred horizontally")
 	assert_almost_eq(r.position.y, ToastNotifier.TOP_MARGIN, 1.0)
+# ── Debug promotion (#244) ────────────────────────────────────────────────────
+
+func test_promote_adventurer_walks_ranks_and_picks_subclass() -> void:
+	var id := _spawner.spawn_adventurer()
+	var a := _spawner.get_adventurer(id)
+	assert_eq(a.rank, "F")
+	for i in 4:  # F → E → D → C → B
+		assert_true(_spawner.promote_adventurer(id))
+	assert_eq(a.rank, "B")
+	assert_eq(a.level, 20)
+	assert_has(a.get_class_data().subclasses, a.subclass)
+	var cats: Array = []
+	for e in a.chronicle:
+		cats.append(e["category"])
+	assert_has(cats, "calling")
+	assert_has(cats, "subclass")
+
+func test_promote_stops_at_legendary_and_unknown_ids() -> void:
+	var id := _spawner.spawn_adventurer()
+	_spawner.get_adventurer(id).rank = "Legendary"
+	assert_false(_spawner.promote_adventurer(id))
+	assert_false(_spawner.promote_adventurer("nobody"))
+
+func test_lowest_ranked_adventurer_and_description() -> void:
+	var a_id := _spawner.spawn_adventurer()
+	var b_id := _spawner.spawn_adventurer()
+	_spawner.promote_adventurer(a_id)
+	assert_eq(_spawner.get_lowest_ranked_adventurer(), b_id)
+	var line := AdventurerSpawner.describe_calling(_spawner.get_adventurer(b_id))
+	assert_string_contains(line, "(hidden)")
+	assert_string_contains(line, "subclass none")

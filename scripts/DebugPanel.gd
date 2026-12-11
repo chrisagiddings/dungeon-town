@@ -100,6 +100,13 @@ func _build_ui() -> void:
 	vbox.add_child(row4)
 	_map_size_btn = _btn_ref(row4, "Medium (20×20)", _on_map_size_cycle)
 	_btn(row4, "New Game", _on_new_game)
+
+	# Row 5 — callings (#244)
+	var row5 := HBoxContainer.new()
+	row5.add_theme_constant_override("separation", 4)
+	vbox.add_child(row5)
+	_btn(row5, "List Callings", _on_list_callings)
+	_btn(row5, "Promote Adventurer", _on_promote)
 	EventBus.building_placement_cancelled.connect(_on_placement_cancelled)
 	EventBus.building_placed.connect(func(_id, _origin): _on_placement_cancelled())
 	EventBus.road_mode_exited.connect(func(): _road_btn.text = "Road Tool")
@@ -144,6 +151,29 @@ func _on_spawn() -> void:
 		spawner.spawn_adventurer()
 	else:
 		EventBus.debug_log_message.emit("ERROR: AdventurerSpawner not found in scene")
+
+func _on_list_callings() -> void:
+	var spawner: AdventurerSpawner = _find("AdventurerSpawner")
+	if not spawner:
+		EventBus.debug_log_message.emit("ERROR: AdventurerSpawner not found in scene")
+		return
+	var all := spawner.get_all_adventurers()
+	if all.is_empty():
+		EventBus.debug_log_message.emit("Callings: no adventurers yet")
+		return
+	for a in all:
+		EventBus.debug_log_message.emit(AdventurerSpawner.describe_calling(a))
+
+func _on_promote() -> void:
+	var spawner: AdventurerSpawner = _find("AdventurerSpawner")
+	if not spawner:
+		EventBus.debug_log_message.emit("ERROR: AdventurerSpawner not found in scene")
+		return
+	var id := spawner.get_lowest_ranked_adventurer()
+	if id.is_empty() or not spawner.promote_adventurer(id):
+		EventBus.debug_log_message.emit("Promote: no adventurer to promote")
+		return
+	EventBus.debug_log_message.emit("Promoted: " + AdventurerSpawner.describe_calling(spawner.get_adventurer(id)))
 
 func _on_advance_time() -> void:
 	GameState.advance_one_tick()

@@ -48,6 +48,7 @@ var _last_block_reason: String = BLOCK_NONE
 var _grid: BuildingGrid = null
 var _manager: UpgradeManager = null
 var _generator: AdventurerGenerator = AdventurerGenerator.new()
+var _callings: CallingSystem = CallingSystem.new()
 
 # ── Lifecycle ─────────────────────────────────────────────────────────────────
 
@@ -143,6 +144,45 @@ func spawn_adventurer() -> String:
 	if _adventurers.size() >= MAX_ADVENTURERS:
 		return ""
 	return _spawn(false)
+
+func promote_adventurer(adv_id: String) -> bool:
+	## Debug / test hook (#244): moves an adventurer up one rank, raising their
+	## level to that rank's minimum, through CallingSystem so the calling reveal
+	## (C) and subclass choice (B) happen as they will once #32 lands.
+	var a: Adventurer = _adventurers.get(adv_id, null)
+	if a == null:
+		return false
+	var idx := AdventurerRanks.index_of(a.rank)
+	if idx < 0 or idx >= AdventurerRanks.RANKS.size() - 1:
+		return false
+	var next_rank: String = AdventurerRanks.RANKS[idx + 1]
+	a.level = maxi(a.level, int(AdventurerRanks.MIN_LEVEL[next_rank]))
+	_callings.set_rank(a, next_rank, AdventurerData.line_tiers(get_active_building_ids()), GameState.current_day)
+	return true
+
+func get_lowest_ranked_adventurer() -> String:
+	## ID of the adventurer with the lowest rank (ties: lowest ID), or "".
+	var best: String = ""
+	var best_idx: int = 999
+	var ids: Array = _adventurers.keys()
+	ids.sort()
+	for id in ids:
+		var idx := AdventurerRanks.index_of(_adventurers[id].rank)
+		if idx < best_idx:
+			best_idx = idx
+			best = id
+	return best
+
+static func describe_calling(a: Adventurer) -> String:
+	## One debug line: rank, level, calling (even while hidden), subclass, Higher Callings.
+	var hc: Array[String] = []
+	for h in a.higher_callings:
+		hc.append(str(h.get("id", "")))
+	return "%s [%s, lv %d] calling %s%s, subclass %s%s" % [
+		a.get_full_name(), a.rank, a.level, a.calling,
+		"" if a.is_calling_revealed() else " (hidden)",
+		a.subclass if not a.subclass.is_empty() else "none",
+		"" if hc.is_empty() else ", higher: " + ", ".join(hc)]
 
 func get_adventurer(adv_id: String) -> Adventurer:
 	return _adventurers.get(adv_id, null)
