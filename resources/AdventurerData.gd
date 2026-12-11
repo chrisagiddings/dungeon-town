@@ -46,6 +46,9 @@ const WEAPON_ACCESS_TIERS: Array[String] = [
 @export_group("Generation")
 @export var subclasses: Array[String] = []
 @export var subclass_evolutions: Dictionary = {}       ## subclass → [evolution A, evolution B]; player picks one at S rank
+@export var subclass_support: Dictionary = {}          ## subclass → building lines; any one present supports it at B rank (#183)
+@export var subclass_fallback: Dictionary = {}         ## subclass → subclass an unsupported calling may settle for
+@export var rare_subclasses: Array[String] = []        ## Only reachable through a calling, never as a fallback
 @export var starting_gold_min: int = 1000              ## Copper, at level 1
 @export var starting_gold_max: int = 2000
 @export var starting_gear: Dictionary = {}             ## slot → base item name
@@ -109,3 +112,17 @@ func missing_needs(present_lines: Dictionary) -> Array[String]:
 		if int(present_lines.get(line, 0)) < int(key_needs[line]):
 			out.append("%s_t%d" % [line, int(key_needs[line])])
 	return out
+
+func is_subclass_supported(subclass_name: String, present_lines: Dictionary) -> bool:
+	## True when the town has any building that supports this subclass, or the
+	## subclass needs none (#183). present_lines comes from line_tiers().
+	var lines: Array = subclass_support.get(subclass_name, [])
+	if lines.is_empty():
+		return true
+	for line in lines:
+		if int(present_lines.get(line, 0)) > 0:
+			return true
+	return false
+
+func is_rare_subclass(subclass_name: String) -> bool:
+	return rare_subclasses.has(subclass_name)

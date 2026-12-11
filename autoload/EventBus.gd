@@ -19,6 +19,9 @@ signal adventurer_entered_dungeon(adventurer_id: String)
 signal adventurer_returned(adventurer_id: String, result: Dictionary)
 signal adventurer_arrived(adventurer_id: String, gate_tile: Vector2i)
 signal chronicle_entry_added(adventurer_id: String, entry: Dictionary)
+signal adventurer_calling_revealed(adventurer_id: String, calling: String)
+signal adventurer_subclass_chosen(adventurer_id: String, subclass: String)
+signal higher_calling_gained(adventurer_id: String, calling_id: String)
 
 # ── Notifications ────────────────────────────────────────────────────────────
 signal toast_requested(message: String, category: String)

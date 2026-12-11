@@ -225,8 +225,9 @@ func _spawn(natural_arrival: bool) -> String:
 
 	var cls := a.get_class_data()
 	var class_name_str: String = cls.display_name if cls else a.class_id
-	var text := "%s, a level %d %s (%s), arrived at the town gate." % [
-		a.get_full_name(), a.level, class_name_str, a.subclass]
+	var title := a.get_title()
+	var text := "%s, a level %d %s%s, arrived at the town gate." % [
+		a.get_full_name(), a.level, class_name_str, " (%s)" % title if not title.is_empty() else ""]
 	var entry := a.add_chronicle_entry(a.arrival_day, "arrival", "Arrived in %s." % GameState.town_name)
 
 	EventBus.adventurer_spawned.emit(a.id)
