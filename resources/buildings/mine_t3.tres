@@ -12,6 +12,7 @@ build_cost = 0
 upkeep = 2500
 staffing = 4
 produces = {"iron_ore": 30}
+max_output_storage = 60
 upgrade_from = "mine_t2"
 upgrade_cost = 500000
 upgrade_resources = {"steel": 50, "crystal": 20}

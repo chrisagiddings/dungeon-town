@@ -12,6 +12,7 @@ build_cost = 0
 upkeep = 800
 staffing = 3
 produces = {"wood": 35}
+max_output_storage = 70
 upgrade_from = "lumber_t1"
 upgrade_cost = 30000
 upgrade_resources = {"wood": 20, "stone": 10}

@@ -12,6 +12,7 @@ func _ready() -> void:
 	EventBus.production_halted.connect(_on_production_halted)
 	EventBus.production_tick.connect(_on_production_tick)
 	EventBus.production_paused.connect(_on_production_paused)
+	EventBus.production_output_full.connect(_on_production_paused)
 	EventBus.building_demolished.connect(_on_building_removed)
 	EventBus.building_construction_cancelled.connect(_on_building_removed)
 	EventBus.building_toggled.connect(_on_building_toggled)

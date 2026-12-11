@@ -14,6 +14,7 @@ build_cost = 10000
 upkeep = 500
 staffing = 2
 produces = {"grain": 10}
+max_output_storage = 20
 unlock_at_start = true
 upgrade_to = "farm_t2"
 upgrade_cost = 30000
