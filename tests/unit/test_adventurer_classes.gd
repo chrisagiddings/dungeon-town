@@ -46,11 +46,27 @@ func test_every_class_has_four_subclasses() -> void:
 	for id in EXPECTED_CLASSES:
 		assert_eq(_cls(id).subclasses.size(), 4, "%s subclasses" % id)
 
-func test_every_subclass_has_an_evolution() -> void:
+func test_every_subclass_has_two_distinct_evolutions() -> void:
 	for id in EXPECTED_CLASSES:
 		var c := _cls(id)
 		for sub in c.subclasses:
-			assert_ne(str(c.subclass_evolutions.get(sub, "")), "", "%s / %s evolution" % [id, sub])
+			var evos: Array = c.subclass_evolutions.get(sub, [])
+			assert_eq(evos.size(), 2, "%s / %s evolutions" % [id, sub])
+			if evos.size() == 2:
+				assert_ne(evos[0], evos[1], "%s / %s evolutions differ" % [id, sub])
+				assert_ne(str(evos[0]), "", "%s / %s evolution A" % [id, sub])
+				assert_ne(str(evos[1]), "", "%s / %s evolution B" % [id, sub])
+
+func test_shared_evolutions_cross_subclasses() -> void:
+	# Design: a few evolutions are shared by two subclasses (e.g. Demon Tamer).
+	var owners: Dictionary = {}
+	for id in EXPECTED_CLASSES:
+		var c := _cls(id)
+		for sub in c.subclasses:
+			for evo in c.subclass_evolutions.get(sub, []):
+				owners[evo] = int(owners.get(evo, 0)) + 1
+	assert_eq(owners.get("Demon Tamer", 0), 2)
+	assert_eq(owners.get("Storm Titan", 0), 2)
 
 func test_subclass_names_unique_within_class() -> void:
 	for id in EXPECTED_CLASSES:

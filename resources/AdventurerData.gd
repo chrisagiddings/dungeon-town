@@ -45,7 +45,7 @@ const WEAPON_ACCESS_TIERS: Array[String] = [
 
 @export_group("Generation")
 @export var subclasses: Array[String] = []
-@export var subclass_evolutions: Dictionary = {}       ## subclass → advanced variant name (GDD: subclass evolution)
+@export var subclass_evolutions: Dictionary = {}       ## subclass → [evolution A, evolution B]; player picks one at S rank
 @export var starting_gold_min: int = 1000              ## Copper, at level 1
 @export var starting_gold_max: int = 2000
 @export var starting_gear: Dictionary = {}             ## slot → base item name
