@@ -12,6 +12,7 @@ build_cost = 0
 upkeep = 1500
 staffing = 4
 produces = {"grain": 50}
+max_output_storage = 100
 upgrade_cost = 80000
 upgrade_resources = {"arcane_dust": 20}
 upgrade_time_days = 7

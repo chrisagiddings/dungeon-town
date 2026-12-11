@@ -4,7 +4,7 @@ class_name StockpilePanel
 ## Displays all resources grouped by category with current amounts, capacity bars,
 ## and expected daily net change. Updates live on resource_changed signal.
 
-const PANEL_W: float = 360.0
+const PANEL_W: float = 430.0
 const MARGIN:  float = 10.0
 
 ## Storage building IDs — buildings that trigger this panel
@@ -32,10 +32,14 @@ const COLOR_LOW:      Color = Color(1.0, 0.85, 0.3)
 const COLOR_CRITICAL: Color = Color(1.0, 0.4, 0.4)
 const COLOR_ZERO:     Color = Color(0.5, 0.5, 0.5)
 const COLOR_SURPLUS:  Color = Color(0.75, 0.75, 0.75)
+## Stockpile target tints (#160)
+const COLOR_BELOW_TARGET: Color = Color(1.0, 0.75, 0.3)
+const COLOR_AT_TARGET:    Color = Color(0.55, 0.95, 0.55)
 
 # ── State ─────────────────────────────────────────────────────────────────────
 var _title_label:    Label
 var _cap_label:      Label
+var _pause_check:    CheckBox
 var _scroll:         ScrollContainer
 var _resource_vbox:  VBoxContainer
 var _row_labels:     Dictionary = {}   # resource_id → {amount, bar, delta}
@@ -92,6 +96,7 @@ func _refresh() -> void:
 	for id in ResourceInventory.get_all().keys():
 		total_stored += ResourceInventory.get_amount(id)
 	_cap_label.text = "Stored: %d / %d" % [total_stored, _warehouse_capacity]
+	_pause_check.set_pressed_no_signal(TradePolicy.production_pause_enabled)
 
 	var delta := ResourceInventory.calculate_daily_delta(_grid)
 
@@ -100,9 +105,11 @@ func _refresh() -> void:
 		var amount:    int   = ResourceInventory.get_amount(res_id)
 		var day_delta: int   = delta.get(res_id, 0)
 
-		# Amount label
+		var target: int = TradePolicy.get_target(res_id)
+
+		# Amount label — "X / Y" when a stockpile target is set (#160)
 		var amt_lbl: Label = row["amount"]
-		amt_lbl.text = str(amount)
+		amt_lbl.text = ("%d / %d" % [amount, target]) if target > 0 else str(amount)
 
 		# Colour based on health
 		var color: Color
@@ -118,10 +125,22 @@ func _refresh() -> void:
 			color = COLOR_SURPLUS    # static non-zero
 		amt_lbl.modulate = color
 
-		# Capacity bar
+		# Capacity bar — relative to target when one is set, else warehouse capacity
 		var bar: ProgressBar = row["bar"]
-		bar.value = clampf(float(amount) / float(_warehouse_capacity) * 100.0, 0.0, 100.0)
-		bar.modulate = color
+		var name_lbl: Label = row["name"]
+		if target > 0:
+			var target_color: Color = COLOR_AT_TARGET if amount >= target else COLOR_BELOW_TARGET
+			bar.value = clampf(float(amount) / float(target) * 100.0, 0.0, 100.0)
+			bar.modulate = target_color
+			name_lbl.modulate = target_color
+		else:
+			bar.value = clampf(float(amount) / float(_warehouse_capacity) * 100.0, 0.0, 100.0)
+			bar.modulate = color
+			name_lbl.modulate = Color.WHITE
+
+		var spin: SpinBox = row["target"]
+		if not spin.get_line_edit().has_focus() and int(spin.value) != target:
+			spin.set_value_no_signal(target)
 
 		# Daily delta label
 		var delta_lbl: Label = row["delta"]
@@ -176,6 +195,14 @@ func _build_ui() -> void:
 	_cap_label.modulate = Color(0.7, 0.7, 0.7)
 	vbox.add_child(_cap_label)
 
+	_pause_check = CheckBox.new()
+	_pause_check.text = "Pause producers at target"
+	_pause_check.add_theme_font_size_override("font_size", 11)
+	_pause_check.tooltip_text = "Producers stop when every resource they make has reached its target"
+	_pause_check.button_pressed = TradePolicy.production_pause_enabled
+	_pause_check.toggled.connect(func(on: bool): TradePolicy.production_pause_enabled = on)
+	vbox.add_child(_pause_check)
+
 	_add_sep(vbox)
 
 	# Scrollable resource list
@@ -224,7 +251,7 @@ func _add_resource_row(res_id: String) -> void:
 	# Amount
 	var amt_lbl := Label.new()
 	amt_lbl.text = "0"
-	amt_lbl.custom_minimum_size.x = 38
+	amt_lbl.custom_minimum_size.x = 60
 	amt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	amt_lbl.add_theme_font_size_override("font_size", 11)
 	row.add_child(amt_lbl)
@@ -237,6 +264,18 @@ func _add_resource_row(res_id: String) -> void:
 	bar.custom_minimum_size = Vector2(50, 14)
 	bar.show_percentage = false
 	row.add_child(bar)
+
+	# Stockpile target (#160) — 0 = no target
+	var target_spin := SpinBox.new()
+	target_spin.min_value = 0
+	target_spin.max_value = 9999
+	target_spin.step = 10
+	target_spin.value = TradePolicy.get_target(res_id)
+	target_spin.custom_minimum_size = Vector2(64, 18)
+	target_spin.tooltip_text = "Target stock (0 = none). Producers pause at target; imports top up below it."
+	target_spin.get_line_edit().add_theme_font_size_override("font_size", 10)
+	target_spin.value_changed.connect(func(v: float): _on_target_changed(res_id, int(v)))
+	row.add_child(target_spin)
 
 	# Daily delta
 	var delta_lbl := Label.new()
@@ -272,8 +311,13 @@ func _add_resource_row(res_id: String) -> void:
 
 	_row_labels[res_id] = {
 		"amount": amt_lbl, "bar": bar, "delta": delta_lbl,
+		"name": name_lbl, "target": target_spin,
 		"import_btn": import_btn, "export_btn": export_btn,
 	}
+
+func _on_target_changed(res_id: String, qty: int) -> void:
+	TradePolicy.set_target(res_id, qty)
+	_refresh()
 
 func _on_import_toggled(res_id: String, enabled: bool, btn: Button) -> void:
 	TradePolicy.set_import(res_id, enabled)

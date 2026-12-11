@@ -15,6 +15,7 @@ capacity = 4
 healing_percent = 0.3
 base_income = 2000
 consumes = {"herbs": 3}
+max_input_storage = 12
 unlock_at_start = true
 upgrade_to = "clinic_t2"
 upgrade_cost = 50000

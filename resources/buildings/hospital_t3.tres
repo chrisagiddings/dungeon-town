@@ -15,6 +15,7 @@ capacity = 20
 healing_percent = 0.85
 base_income = 15000
 consumes = {"herbs": 10, "basic_potions": 5, "bread": 8, "cloth": 3}
+max_input_storage = 40
 upgrade_from = "clinic_t2"
 upgrade_to = "grand_hospital_t4"
 upgrade_cost = 300000

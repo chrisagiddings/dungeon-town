@@ -12,6 +12,7 @@ build_cost = 15000
 upkeep = 800
 staffing = 2
 produces = {"iron_ore": 8}
+max_output_storage = 16
 unlock_at_start = false
 unlock_dungeon_depth = 1
 upgrade_to = "mine_t2"
