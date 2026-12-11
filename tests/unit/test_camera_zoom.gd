@@ -79,10 +79,10 @@ func test_wheel_keeps_point_under_cursor() -> void:
 	assert_true(_cam.position_smoothing_enabled, "smoothing comes back")
 
 func test_zoom_limits_apply() -> void:
-	for i in 60:
+	for i in 400:
 		_wheel(MOUSE_BUTTON_WHEEL_UP)
 	assert_eq(_cam._target_zoom, CameraRig.ZOOM_MAX)
-	for i in 120:
+	for i in 800:
 		_wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	assert_eq(_cam._target_zoom, CameraRig.ZOOM_MIN)
 
@@ -103,9 +103,9 @@ func test_pinch_zooms_at_the_cursor() -> void:
 	assert_almost_eq(_map_point(), before, Vector2(1, 1))
 
 func test_pinch_respects_limits() -> void:
-	_pinch(100.0)
+	_pinch(1e20)
 	assert_eq(_cam.zoom.x, CameraRig.ZOOM_MAX)
-	_pinch(0.000001)
+	_pinch(1e-20)
 	assert_eq(_cam.zoom.x, CameraRig.ZOOM_MIN)
 
 func test_two_finger_scroll_pans_without_zooming() -> void:
