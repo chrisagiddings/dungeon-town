@@ -177,3 +177,49 @@ func test_smelter_consumes_exact_input_amount() -> void:
 	_pm._on_day_started(1)
 	assert_eq(ResourceInventory.get_amount("iron_ore"), 5,
 		"Smelter should consume exactly %d iron ore" % needed)
+
+# ── #162: consumption regression coverage ────────────────────────────────────
+
+func test_chain_farm_brewery_bakery_nets_expected_grain() -> void:
+	## Farm +10, Brewery −3, Bakery −4 → grain nets +3/day (T1 values).
+	var farm := DataRegistry.get_building("farm_t1") as BuildingData
+	var brew := DataRegistry.get_building("brewery_t1") as BuildingData
+	var bake := DataRegistry.get_building("bakery_t1") as BuildingData
+	if farm == null or brew == null or bake == null: return
+	GameState.imports_enabled = false
+	_grid.reserve(Vector2i(0, 0),  farm.footprint, "farm_t1",    "production")
+	_grid.reserve(Vector2i(10, 0), brew.footprint, "brewery_t1", "production")
+	_grid.reserve(Vector2i(20, 0), bake.footprint, "bakery_t1",  "production")
+	var net: int = int(farm.produces["grain"]) - int(brew.consumes["grain"]) - int(bake.consumes["grain"])
+	for day in range(1, 4):
+		_pm._on_day_started(day)
+	assert_eq(ResourceInventory.get_amount("grain"), net * 3,
+		"Grain should net %d/day with one farm and two consumers" % net)
+
+func test_clinic_consumes_herbs_daily() -> void:
+	var data := DataRegistry.get_building("clinic_t1") as BuildingData
+	if data == null: return
+	var needed: int = int(data.consumes.get("herbs", 0))
+	ResourceInventory.add_resource("herbs", 20)
+	_grid.reserve(Vector2i(0, 0), data.footprint, "clinic_t1", "service")
+	_pm._on_day_started(1)
+	assert_eq(ResourceInventory.get_amount("herbs"), 20 - needed,
+		"Consumer-only buildings must draw their inputs (#162)")
+
+func test_clinic_halts_without_herbs() -> void:
+	var data := DataRegistry.get_building("clinic_t1") as BuildingData
+	if data == null: return
+	GameState.imports_enabled = false
+	_grid.reserve(Vector2i(0, 0), data.footprint, "clinic_t1", "service")
+	watch_signals(EventBus)
+	_pm._on_day_started(1)
+	assert_signal_emitted(EventBus, "production_halted")
+
+func test_disabled_clinic_does_not_consume() -> void:
+	var data := DataRegistry.get_building("clinic_t1") as BuildingData
+	if data == null: return
+	ResourceInventory.add_resource("herbs", 20)
+	var iid := _grid.reserve(Vector2i(0, 0), data.footprint, "clinic_t1", "service")
+	_grid.set_building_enabled(iid, false)
+	_pm._on_day_started(1)
+	assert_eq(ResourceInventory.get_amount("herbs"), 20)
