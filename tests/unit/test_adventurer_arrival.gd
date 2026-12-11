@@ -216,3 +216,18 @@ func test_restore_legacy_v1_save() -> void:
 	assert_eq(_spawner.get_idle_count(), 1)
 	assert_ne(_spawner.get_adventurer("adv_0001").class_id, "", "legacy entries get a generated profile")
 	assert_eq(_spawner.get_adventurer("adv_0002").id, "adv_0002")
+
+func test_toast_stack_is_centred_on_screen() -> void:
+	## Toasts used to sit half off the left edge of the window.
+	var layer := CanvasLayer.new()
+	add_child_autofree(layer)
+	var toasts := ToastNotifier.new()
+	layer.add_child(toasts)
+	toasts.show_toast("A level 1 Sorcerer (Draconic Bloodline), arrived at the town gate.", "arrival")
+	await wait_process_frames(2)
+	var vp := toasts.get_viewport_rect()
+	var r := toasts.get_global_rect()
+	assert_gte(r.position.x, 0.0, "Left edge on screen")
+	assert_lte(r.end.x, vp.size.x, "Right edge on screen")
+	assert_almost_eq(r.get_center().x, vp.size.x / 2.0, 1.0, "Centred horizontally")
+	assert_almost_eq(r.position.y, ToastNotifier.TOP_MARGIN, 1.0)

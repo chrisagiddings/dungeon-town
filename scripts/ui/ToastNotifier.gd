@@ -6,15 +6,24 @@ class_name ToastNotifier
 const MAX_TOASTS: int = 4
 const TOAST_SECONDS: float = 4.0
 const TOAST_WIDTH: float = 420.0
+const TOP_MARGIN: float = 48.0   ## Just below the TopBar
 const CATEGORY_COLORS: Dictionary = {
 	"arrival": Color(0.98, 0.80, 0.35),   # Chronicle "Arrival & Origin" warm gold
 }
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_CENTER_TOP)
 	custom_minimum_size = Vector2(TOAST_WIDTH, 0)
-	position = Vector2(-TOAST_WIDTH / 2.0, 48.0)
+	# Anchor to the top centre and offset from the anchor, so the stack stays
+	# centred at any window size. (Setting `position` here placed the stack's
+	# left edge at x = -210 in screen space, half off the left edge.)
+	set_anchors_preset(Control.PRESET_CENTER_TOP)
+	offset_left = -TOAST_WIDTH / 2.0
+	offset_right = TOAST_WIDTH / 2.0
+	offset_top = TOP_MARGIN
+	offset_bottom = TOP_MARGIN
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_END
 	add_theme_constant_override("separation", 4)
 	EventBus.toast_requested.connect(show_toast)
 
