@@ -12,6 +12,7 @@ build_cost = 0
 upkeep = 800
 staffing = 2
 produces = {"herbs": 20}
+max_output_storage = 40
 upgrade_from = "herb_garden_t1"
 upgrade_to = "herb_garden_t3"
 upgrade_cost = 60000

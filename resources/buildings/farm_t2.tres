@@ -12,6 +12,7 @@ build_cost = 0
 upkeep = 800
 staffing = 3
 produces = {"grain": 25}
+max_output_storage = 50
 upgrade_from = "farm_t1"
 upgrade_to = "farm_t3"
 upgrade_cost = 30000

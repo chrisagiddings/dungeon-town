@@ -55,6 +55,7 @@ func _ready() -> void:
 	EventBus.building_placed.connect(func(_id, _origin): _on_state_changed())
 	EventBus.building_demolished.connect(func(_id): _on_state_changed())
 	EventBus.resource_changed.connect(func(_id, _amt, _d): _on_state_changed())
+	EventBus.building_storage_changed.connect(func(_iid): _on_state_changed())
 	EventBus.road_tile_selected.connect(func(_t): hide())
 
 # ── EventBus handlers ─────────────────────────────────────────────────────────
@@ -145,20 +146,26 @@ func _refresh() -> void:
 			var amt: int = int(data.produces[res_id])
 			parts.append("%s ×%d" % [ResourceInventory.get_display_name(res_id), amt])
 		_produces_label.text    = "Produces: %s /day" % ", ".join(parts)
+		# Output buffer fill (#148)
+		if BuildingStorage.has_output_buffer(data):
+			var fills: Array[String] = []
+			for res_id in data.produces.keys():
+				fills.append("%d/%d" % [BuildingStorage.get_output(_current_instance, res_id), data.max_output_storage])
+			_produces_label.text += "\n  Output buffer: %s" % ", ".join(fills)
 		_produces_label.visible = true
 	else:
 		_produces_label.visible = false
 
 	# Production input (consumes)
 	# Format: "Needs: N Resource /day  (X on hand, Y in stockpile)"
-	# "on hand" = building input buffer (always 0 until #148 per-building buffers)
+	# "on hand" = building input buffer (#148), shown as X/cap when the building has one
 	# "in stockpile" = global ResourceInventory
 	if not data.consumes.is_empty():
 		var lines: Array[String] = []
 		for res_id in data.consumes.keys():
 			var needed:    int    = int(data.consumes[res_id])
 			var stockpile: int    = ResourceInventory.get_amount(res_id)
-			var on_hand:   int    = 0  # TODO(#148): query building input buffer
+			var on_hand:   int    = BuildingStorage.get_input(_current_instance, res_id)
 			var name:      String = ResourceInventory.get_display_name(res_id)
 			# Colour the stockpile count: green=≥needed, yellow=<7 days, red=empty
 			var days_left: int = stockpile / needed if needed > 0 else 99
@@ -171,7 +178,10 @@ func _refresh() -> void:
 				stock_str = "[color=yellow]%d in stockpile[/color]" % stockpile
 			else:
 				stock_str = "[color=lightgreen]%d in stockpile[/color]" % stockpile
-			lines.append("  %d %s /day  (%d on hand, %s)" % [needed, name, on_hand, stock_str])
+			var on_hand_str: String = str(on_hand)
+			if BuildingStorage.has_input_buffer(data):
+				on_hand_str = "%d/%d" % [on_hand, data.max_input_storage]
+			lines.append("  %d %s /day  (%s on hand, %s)" % [needed, name, on_hand_str, stock_str])
 		_consumes_label.text    = "Needs:\n" + "\n".join(lines)
 		_consumes_label.visible = true
 	else:

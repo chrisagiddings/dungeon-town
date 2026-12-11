@@ -12,6 +12,7 @@ build_cost = 0
 upkeep = 1500
 staffing = 4
 produces = {"stone": 60}
+max_output_storage = 120
 upgrade_cost = 60000
 upgrade_resources = {"iron_ingot": 20}
 upgrade_time_days = 8

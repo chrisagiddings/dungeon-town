@@ -12,6 +12,7 @@ build_cost = 0
 upkeep = 1000
 staffing = 3
 produces = {"stone": 30}
+max_output_storage = 60
 upgrade_from = "quarry_t1"
 upgrade_to = "quarry_t3"
 upgrade_cost = 40000

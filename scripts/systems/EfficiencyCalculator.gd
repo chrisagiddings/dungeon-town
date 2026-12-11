@@ -41,7 +41,7 @@ static func _factor(label: String, value: float, reason: String) -> Dictionary:
 static func evaluate(
 		data: BuildingData,
 		assigned_workers: int,
-		inventory: ResourceInventory
+		inventory: Object  # ResourceInventory or a building buffer view (#148)
 	) -> Dictionary:
 	## Returns {efficiency: float, factors: Array[Dictionary], summary: String}
 	## efficiency: 0.0 → 1.0

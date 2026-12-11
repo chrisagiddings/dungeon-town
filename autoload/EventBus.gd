@@ -73,6 +73,10 @@ signal production_halted(instance_id: String, missing_resource_id: String)
 signal shortage_cleared(instance_id: String)
 ## Producer skipped its tick because every output is at its stockpile target (#160)
 signal production_paused(instance_id: String, resource_id: String)
+## Producer halted because its output buffer has no room (#148)
+signal production_output_full(instance_id: String, resource_id: String)
+## A building's input or output buffer changed (#148)
+signal building_storage_changed(instance_id: String)
 
 # ── Save / Load ───────────────────────────────────────────────────────────────
 signal game_saved(slot: int)

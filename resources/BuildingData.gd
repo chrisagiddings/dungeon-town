@@ -33,6 +33,10 @@ class_name BuildingData
 @export_group("Production")
 @export var produces: Dictionary = {}  ## {"resource_id": amount_per_day}
 @export var consumes: Dictionary = {}  ## {"resource_id": amount_per_day}
+## Per-building buffers (#148). Cap is per resource type; 0 = no buffer, the
+## building reads/writes the town stockpile directly. See BuildingStorage.
+@export var max_input_storage:  int = 0
+@export var max_output_storage: int = 0
 @export_enum("none", "common", "uncommon", "rare", "epic", "legendary") var gear_quality: String = "none"
 
 # ── Services ──────────────────────────────────────────────────────────────────

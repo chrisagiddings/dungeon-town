@@ -14,6 +14,7 @@ build_cost = 8000
 upkeep = 500
 staffing = 2
 produces = {"wood": 15}
+max_output_storage = 30
 unlock_at_start = true
 upgrade_to = "lumber_t2"
 upgrade_cost = 35000

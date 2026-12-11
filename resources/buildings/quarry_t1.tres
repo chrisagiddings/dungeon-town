@@ -14,6 +14,7 @@ build_cost = 15000
 upkeep = 800
 staffing = 3
 produces = {"stone": 12}
+max_output_storage = 24
 unlock_at_start = true
 upgrade_to = "quarry_t2"
 upgrade_cost = 60000

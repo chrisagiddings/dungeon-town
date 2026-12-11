@@ -31,6 +31,7 @@ ImportManager="*res://autoload/ImportManager.gd"
 ShortageTracker="*res://autoload/ShortageTracker.gd"
 TradePolicy="*res://autoload/TradePolicy.gd"
 UIStateManager="*res://autoload/UIStateManager.gd"
+BuildingStorage="*res://autoload/BuildingStorage.gd"
 
 [display]
 

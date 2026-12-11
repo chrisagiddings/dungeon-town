@@ -13,6 +13,7 @@ upkeep = 1200
 staffing = 3
 produces = {"herbs": 40}
 consumes = {"arcane_dust": 1}
+max_output_storage = 80
 upgrade_from = "herb_garden_t2"
 upgrade_cost = 150000
 upgrade_resources = {"arcane_dust": 30, "crystal": 10}
