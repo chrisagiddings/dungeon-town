@@ -38,9 +38,18 @@ func test_same_seed_gives_same_adventurer() -> void:
 	var b := AdventurerGenerator.new(99).generate()
 	assert_eq(a.to_dict(), b.to_dict())
 
-func test_subclass_belongs_to_class() -> void:
+func test_calling_belongs_to_class_and_no_subclass_below_b() -> void:
+	# #183: arrivals below B rank carry a hidden calling, not a subclass.
 	for i in SAMPLES:
 		var a := _gen.generate()
+		assert_has(a.get_class_data().subclasses, a.calling)
+		assert_eq(a.subclass, "")
+		assert_eq(a.rank, "F")
+
+func test_high_level_arrival_has_rank_and_subclass() -> void:
+	for i in 50:
+		var a := _gen.generate([], 25)
+		assert_eq(a.rank, "B")
 		assert_has(a.get_class_data().subclasses, a.subclass)
 
 func test_name_uses_shared_or_class_pool() -> void:

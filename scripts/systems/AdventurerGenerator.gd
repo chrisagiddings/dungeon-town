@@ -2,7 +2,8 @@ extends RefCounted
 class_name AdventurerGenerator
 ## Procedural adventurer generator (issue #26, GDD §7).
 ##
-## Rolls name, class (weighted by the town's buildings), subclass, starting gear
+## Rolls name, class (weighted by the town's buildings), rank, a hidden calling
+## (the subclass is only taken at B rank, #183), starting gear
 ## and gold for the level, spells and weapon proficiencies, characteristics
 ## (2–3 traits, 1–2 habits, 0–2 hidden traumas) and a placeholder portrait.
 ## Pass a seed for deterministic results (tests, replays).
@@ -52,7 +53,13 @@ func generate(present_building_ids: Array = [], level: int = 1, class_id: String
 	a.class_id = class_id
 	a.level = maxi(1, level)
 	_roll_name(a, cls)
-	a.subclass = _pick(cls.subclasses) if not cls.subclasses.is_empty() else ""
+	a.rank = AdventurerRanks.rank_for_level(a.level)
+	var callings := CallingSystem.new(rng.randi())
+	a.calling = callings.roll_calling(cls)
+	if AdventurerRanks.is_at_least(a.rank, AdventurerRanks.SUBCLASS_RANK):
+		# Arrives already promoted: their subclass was settled elsewhere, still
+		# shaped by what this town can support.
+		a.subclass = callings.resolve_subclass(a, AdventurerData.line_tiers(present_building_ids))
 	_roll_stats(a, cls)
 	a.gold = rng.randi_range(cls.starting_gold_min, cls.starting_gold_max) * a.level
 	a.gear = _roll_gear(cls, a.level)

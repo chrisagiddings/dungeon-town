@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "notes": "Higher Callings (#183): rare second callings the dungeon gives through hardship. chance is rolled when the trigger fires; Fear's Reckoning comes from completing its calling quest instead. Effects are data for the combat and affinity systems (#185, #207) to read.",
+  "fear": {
+    "trauma_modifier": -0.25,
+    "deepen_step": -0.10,
+    "max_penalty": -0.50,
+    "wins_needed": 5
+  },
+  "higher_callings": [
+    {
+      "id": "last_one_standing",
+      "name": "Last One Standing",
+      "trigger": "party_losses",
+      "threshold": 3,
+      "chance": 0.25,
+      "effect": {"stat_bonus_while_ally_downed": 0.15, "blocks_trauma": "survivors_guilt"},
+      "description": "+15% stats while any party member is downed but alive; Survivor's Guilt can't take hold."
+    },
+    {
+      "id": "fears_reckoning",
+      "name": "Fear's Reckoning",
+      "trigger": "fear_quest_completed",
+      "chance": 1.0,
+      "effect": {"bonus_vs_enemy_type": 0.20},
+      "description": "Overcame a fear: the trauma turns into +20% against that enemy type."
+    },
+    {
+      "id": "curse_eater",
+      "name": "Curse-Eater",
+      "trigger": "curse_survived_days",
+      "threshold": 30,
+      "chance": 0.30,
+      "effect": {"curse_immunity": true, "can_absorb_ally_curse": true},
+      "description": "Immune to that curse type; can absorb a curse from an ally."
+    },
+    {
+      "id": "unbreakable_will",
+      "name": "Unbreakable Will",
+      "trigger": "ultimatum_carried",
+      "chance": 0.30,
+      "effect": {"fear_resistance": 0.25, "charm_resistance": 0.25},
+      "description": "+25% fear and charm resistance."
+    },
+    {
+      "id": "spite_forged",
+      "name": "Spite-Forged",
+      "trigger": "outranked_old_party",
+      "chance": 0.35,
+      "effect": {"bonus_vs_old_party_foes": 0.10},
+      "description": "+10% against anything their old party has fought."
+    }
+  ]
+}

@@ -43,9 +43,10 @@ func show_toast(message: String, category: String = "") -> PanelContainer:
 		remove_child(oldest)
 		oldest.queue_free()
 	if is_inside_tree():
-		get_tree().create_timer(TOAST_SECONDS).timeout.connect(func():
-			if is_instance_valid(panel):
-				panel.queue_free())
+		# Connect straight to the panel: Godot drops the connection if the panel
+		# is freed first (trimmed, or the scene closed). A lambda capturing the
+		# panel raised "Lambda capture was freed" when the timer fired late.
+		get_tree().create_timer(TOAST_SECONDS).timeout.connect(panel.queue_free)
 	return panel
 
 func get_toast_count() -> int:
