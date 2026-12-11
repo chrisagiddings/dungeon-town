@@ -42,9 +42,22 @@ func test_every_class_has_valid_dungeon_roles() -> void:
 		for role in c.dungeon_roles:
 			assert_has(VALID_ROLES, role, "%s role %s" % [id, role])
 
-func test_every_class_has_three_subclasses() -> void:
+func test_every_class_has_four_subclasses() -> void:
 	for id in EXPECTED_CLASSES:
-		assert_eq(_cls(id).subclasses.size(), 3, "%s subclasses" % id)
+		assert_eq(_cls(id).subclasses.size(), 4, "%s subclasses" % id)
+
+func test_every_subclass_has_an_evolution() -> void:
+	for id in EXPECTED_CLASSES:
+		var c := _cls(id)
+		for sub in c.subclasses:
+			assert_ne(str(c.subclass_evolutions.get(sub, "")), "", "%s / %s evolution" % [id, sub])
+
+func test_subclass_names_unique_within_class() -> void:
+	for id in EXPECTED_CLASSES:
+		var seen: Dictionary = {}
+		for sub in _cls(id).subclasses:
+			assert_false(seen.has(sub), "%s duplicate subclass %s" % [id, sub])
+			seen[sub] = true
 
 func test_starting_proficiencies_are_within_weapon_access() -> void:
 	for id in EXPECTED_CLASSES:

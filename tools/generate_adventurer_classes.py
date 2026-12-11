@@ -74,6 +74,7 @@ def render(c, groups):
         "magic_tier = %s" % gd_str(c["magic_tier"]),
         "starting_spells = %s" % gd_str_array(c["starting_spells"]),
         "subclasses = %s" % gd_str_array(c["subclasses"]),
+        "subclass_evolutions = %s" % gd_dict(c.get("subclass_evolutions", {})),
         "starting_gold_min = %d" % c["starting_gold"][0],
         "starting_gold_max = %d" % c["starting_gold"][1],
         "starting_gear = %s" % gd_dict(c["starting_gear"]),
