@@ -1,0 +1,6 @@
+{
+  "$schema": "Shared adventurer name pools. Each class adds its own flavored first/last names (data/adventurer_classes.json).",
+  "version": 1,
+  "first_names": ["Adelia", "Bram", "Cora", "Dain", "Edda", "Falk", "Gwen", "Hale", "Ines", "Jory", "Kestrel", "Liora", "Mads", "Nell", "Osric", "Pella", "Quinn", "Rhea", "Stellan", "Tova", "Ulric", "Vala", "Wes", "Yara", "Zev"],
+  "last_names": ["Ashford", "Barrow", "Coldbrook", "Dunmore", "Emberly", "Fairweather", "Greaves", "Hartwell", "Ivers", "Kettle", "Longmead", "Marsh", "Northcott", "Pike", "Redfern", "Saltmarsh", "Tanner", "Underhill", "Vance", "Whitlock"]
+}
