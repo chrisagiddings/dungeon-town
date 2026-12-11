@@ -17,6 +17,7 @@ max_input_storage = 15
 max_output_storage = 12
 unlock_at_start = false
 unlock_prerequisites = ["farm_t1"]
+upgrade_to = "brewery_t2"
 upgrade_cost = 40000
 upgrade_resources = {"wood": 20}
 upgrade_time_days = 5

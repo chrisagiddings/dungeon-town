@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://resources/BuildingData.gd" id="1_script"]
+[resource]
+script = ExtResource("1_script")
+id = "bakery_t3"
+display_name = "Grand Bakery"
+description = "Industrial-scale baking operation with stone ovens and specialty breads. Cornerstone of a thriving town's food supply."
+category = "production"
+tier = 3
+footprint = Vector2i(3, 3)
+build_cost = 0
+upkeep = 2500
+staffing = 3
+produces = {"bread": 40}
+consumes = {"grain": 20}
+upgrade_from = "bakery_t2"
+upgrade_cost = 200000
+upgrade_resources = {"stone": 40, "iron_ingot": 15}
+upgrade_prerequisites = ["farm_t3"]
+upgrade_dungeon_depth = 3
+upgrade_time_days = 12
+construction_days = 5
+placeholder_color = Color(0.85, 0.75, 0.45, 1)
