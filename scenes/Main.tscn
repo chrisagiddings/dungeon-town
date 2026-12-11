@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/CameraRig.gd" id="2"]
@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/systems/ViewModeController.gd" id="27"]
 [ext_resource type="Script" path="res://scripts/ui/DungeonHUD.gd" id="28"]
 [ext_resource type="Script" path="res://scripts/ui/DungeonSidebar.gd" id="29"]
+[ext_resource type="Script" path="res://scripts/ui/RunSummaryPanel.gd" id="30"]
 
 ; ── Root ─────────────────────────────────────────────────────────────────────
 [node name="Main" type="Node2D"]
@@ -127,6 +128,9 @@ script = ExtResource("28")
 
 [node name="DungeonSidebar" type="PanelContainer" parent="UIRoot"]
 script = ExtResource("29")
+
+[node name="RunSummaryPanel" type="PanelContainer" parent="UIRoot"]
+script = ExtResource("30")
 
 [node name="DebugPanel" type="PanelContainer" parent="UIRoot"]
 script = ExtResource("8")

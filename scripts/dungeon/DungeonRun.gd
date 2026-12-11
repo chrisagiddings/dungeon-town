@@ -11,10 +11,15 @@ class_name DungeonRun
 ##   Combat   — 2–3 common mobs, weighted by spawn_weight
 ##   Elite    — one elite + one common
 ##   Trap     — damage to everyone; a Rogue may disarm it first
-##   Treasure — a chest (loot added in #45)
+##   Treasure — a chest (rolls the floor's chest loot table)
 ##   Rest     — heal 30%, downed adventurers get back up
 ##   Boss     — the floor boss
 ## The party retreats before entering a new room if it is badly hurt.
+##
+## Loot (issue #45): every slain mob drops its MobData gold range plus a roll
+## on its loot table (floor bosses roll twice, GDD §8 "2x standard"). Gold goes
+## to the party pool; items are handed out round-robin to standing members.
+## A defeated party drops half its gold getting out; a retreat keeps it all.
 
 enum State { ENTERING, MOVING, FIGHTING, RETURNING, DONE }
 enum Outcome { NONE, CLEARED, RETREATED, DEFEATED }
@@ -32,6 +37,8 @@ const TRAP_DAMAGE: int = 12
 const ROGUE_DISARM_CHANCE: float = 0.6
 const REST_HEAL: float = 0.30
 const REST_REVIVE: float = 0.20
+const TREASURE_TABLE_ID: String = "treasure_chest_f1"
+const DEFEAT_GOLD_KEPT: float = 0.5
 
 signal log_line(text: String)
 signal updated()                       ## party/mobs/room changed — redraw
@@ -49,6 +56,11 @@ var rooms_cleared: int = 0
 var kills: int = 0
 var rounds_fought: int = 0
 var log_lines: Array[String] = []
+var loot_tables: Dictionary = {}       ## id → LootTableData (DataRegistry.loot_tables in game)
+var party_gold: int = 0                ## Gold pool in copper
+var gold_lost: int = 0
+var items_by_adventurer: Dictionary = {}  ## adventurer id → { item_id: count }
+var _loot_cursor: int = 0
 var _rng: RandomNumberGenerator
 var _next_mob_uid: int = 1
 
@@ -220,6 +232,7 @@ func _spring_trap() -> void:
 
 func _open_treasure() -> void:
 	_log("  The party pries open a chest.")
+	_grant_loot(_roll_table(TREASURE_TABLE_ID, 1), "Chest")
 
 func _rest() -> void:
 	for a in party:
@@ -232,8 +245,54 @@ func _rest() -> void:
 
 # ── Hooks ────────────────────────────────────────────────────────────────────
 
-func _on_mob_killed(_mob: Dictionary) -> void:
-	pass
+func _on_mob_killed(mob: Dictionary) -> void:
+	var rolls: int = 2 if str(mob.get("rank", "")) == "floor_boss" else 1
+	var drop := _roll_table(str(mob.get("loot_table_id", "")), rolls)
+	drop["gold"] = int(drop["gold"]) + _rng.randi_range(int(mob.get("gold_min", 0)),
+		max(int(mob.get("gold_min", 0)), int(mob.get("gold_max", 0))))
+	_grant_loot(drop, str(mob["name"]))
+
+func _roll_table(table_id: String, times: int) -> Dictionary:
+	var out: Dictionary = { "gold": 0, "items": [] }
+	var table := loot_tables.get(table_id) as LootTableData
+	if table == null:
+		return out
+	for i in range(times):
+		var r := table.roll(_rng)
+		out["gold"] = int(out["gold"]) + int(r["gold"])
+		(out["items"] as Array).append_array(r["items"])
+	return out
+
+func _grant_loot(drop: Dictionary, source: String) -> void:
+	var gold: int = int(drop.get("gold", 0))
+	party_gold += gold
+	var got: Dictionary = {}
+	var receivers := CombatSimulator.alive(party)
+	if receivers.is_empty():
+		receivers = party
+	for entry in drop.get("items", []):
+		var item_id: String = str(entry["item_id"])
+		var count: int = int(entry["count"])
+		var who: Dictionary = receivers[_loot_cursor % receivers.size()]
+		_loot_cursor += 1
+		var bag: Dictionary = items_by_adventurer.get(who["id"], {})
+		bag[item_id] = int(bag.get(item_id, 0)) + count
+		items_by_adventurer[who["id"]] = bag
+		got[item_id] = int(got.get(item_id, 0)) + count
+	if gold > 0 or not got.is_empty():
+		var parts: Array[String] = []
+		if gold > 0:
+			parts.append(CurrencySystem.format(gold, true))
+		if not got.is_empty():
+			parts.append(LootItems.describe(got))
+		_log("  [color=gold]%s loot: %s[/color]" % [source, ", ".join(parts)])
+
+func get_total_items() -> Dictionary:
+	var total: Dictionary = {}
+	for bag in items_by_adventurer.values():
+		for id in bag.keys():
+			total[id] = int(total.get(id, 0)) + int(bag[id])
+	return total
 
 # ── Finish ───────────────────────────────────────────────────────────────────
 
@@ -243,6 +302,10 @@ func _return_home() -> void:
 		floor_data.set_room_state(room_index, DungeonFloor.RoomState.UNEXPLORED)
 	current_mobs = []
 	state = State.DONE
+	if outcome == Outcome.DEFEATED and party_gold > 0:
+		gold_lost = party_gold - roundi(party_gold * DEFEAT_GOLD_KEPT)
+		party_gold -= gold_lost
+		_log("[color=red]%s of gold is lost in the scramble out.[/color]" % CurrencySystem.format(gold_lost, true))
 	_log("[b]%s.[/b] The party returns to town." % OUTCOME_NAMES[outcome])
 	finished.emit(build_result())
 
@@ -263,6 +326,9 @@ func build_result() -> Dictionary:
 		"kills": kills,
 		"rounds": rounds_fought,
 		"party": members,
+		"gold_total": party_gold,
+		"gold_lost": gold_lost,
+		"items_by_adventurer": items_by_adventurer.duplicate(true),
 	}
 
 func _log(text: String) -> void:

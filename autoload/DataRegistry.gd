@@ -15,6 +15,7 @@ func _ready() -> void:
 	_load_folder("res://resources/buildings", buildings, "BuildingData")
 	_load_folder("res://resources/mobs", mobs, "MobData")
 	_load_folder("res://resources/adventurers", adventurers, "AdventurerData")
+	_load_folder("res://resources/loot_tables", loot_tables, "LootTableData")
 	EventBus.debug_log_message.emit(
 		"DataRegistry: loaded %d buildings, %d mobs, %d adventurer classes, %d loot tables" % [
 			buildings.size(), mobs.size(), adventurers.size(), loot_tables.size()

@@ -16,5 +16,5 @@ defense = 2
 abilities = PackedStringArray()
 exp_reward = 15
 gold_drop_min = 0
-gold_drop_max = 40
+gold_drop_max = 100
 loot_table_id = "giant_spider"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LootTableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/LootTableData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "treasure_chest_f1"
+display_name = "Floor 1 Chest"
+guaranteed_gold_min = 5000
+guaranteed_gold_max = 12000
+item_rolls = 2
+item_entries = [{"item_id": "minor_potion", "weight": 3, "count_min": 1, "count_max": 2}, {"item_id": "gemstone", "weight": 1, "count_min": 1, "count_max": 1}, {"item_id": "common_weapon", "weight": 2, "count_min": 1, "count_max": 1}, {"item_id": "uncommon_gear", "weight": 1, "count_min": 1, "count_max": 1}]

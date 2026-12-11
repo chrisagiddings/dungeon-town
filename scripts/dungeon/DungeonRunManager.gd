@@ -19,6 +19,7 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
+	EventBus.game_loaded.connect(_on_game_loaded)
 
 # ── Setup (tests can inject the floor/spawner) ───────────────────────────────
 
@@ -79,6 +80,7 @@ func start_party_run(ids: Array[String]) -> bool:
 
 	var mobs: Array[MobData] = DataRegistry.get_mobs_for_depth(FLOOR_DEPTH)
 	run = DungeonRun.new(f, party, mobs, rng)
+	run.loot_tables = DataRegistry.loot_tables
 	run.log_line.connect(func(t): EventBus.dungeon_log.emit(t))
 	run.updated.connect(_emit_update)
 	run.finished.connect(_on_run_finished)
@@ -121,11 +123,64 @@ func _emit_update() -> void:
 	EventBus.dungeon_party_updated.emit(run.party, run.current_mobs, room)
 
 func _on_run_finished(result: Dictionary) -> void:
+	_settle_loot(result)
 	for member in result["party"]:
 		var id: String = member["id"]
 		EventBus.adventurer_returned.emit(id, result)
 		EventBus.dungeon_run_completed.emit(id, result)
 	EventBus.dungeon_party_run_finished.emit(result)
-	EventBus.debug_log_message.emit("Dungeon: party returned — %s (%d/%d rooms)" % [
-		result["outcome_name"], result["rooms_cleared"], result["rooms_total"]])
+	EventBus.debug_log_message.emit("Dungeon: party returned — %s (%d/%d rooms), tax +%s" % [
+		result["outcome_name"], result["rooms_cleared"], result["rooms_total"],
+		CurrencySystem.format(int(result["tax"]), true)])
 	party_ids.clear()
+
+func _settle_loot(result: Dictionary) -> void:
+	## Issue #45: the town takes its dungeon tax from the party's gold pool; the
+	## rest is split evenly into the adventurers' own gold. Items go to whoever
+	## carried them, and each member's Chronicle notes the run.
+	var gold: int = int(result.get("gold_total", 0))
+	var tax: int = EconomyState.dungeon_tax_on(gold)
+	if tax > 0:
+		EconomyState.add_gold(tax, "Dungeon tax (floor %d)" % int(result["floor"]))
+	var members: Array = result["party"]
+	var share: int = (gold - tax) / max(1, members.size())
+	var spawner := _spawner()
+	var items: Dictionary = result.get("items_by_adventurer", {})
+	if spawner:
+		for m in members:
+			var adv: Adventurer = spawner.get_adventurer(m["id"])
+			if adv == null:
+				continue
+			adv.gold += share
+			adv.add_loot(items.get(m["id"], {}))
+			_chronicle(adv, m, result)
+	result["tax"] = tax
+	result["tax_rate"] = EconomyState.dungeon_tax_rate
+	result["adventurer_share"] = share
+
+func _chronicle(adv: Adventurer, member: Dictionary, result: Dictionary) -> void:
+	var floor_n: int = int(result["floor"])
+	var entry: Dictionary = {}
+	if int(member["hp"]) <= 0:
+		entry = adv.add_chronicle_entry(GameState.current_day, "injury",
+			"Fell in battle on floor %d and was carried back to town." % floor_n)
+	elif result["outcome"] == DungeonRun.Outcome.CLEARED:
+		entry = adv.add_chronicle_entry(GameState.current_day, "combat",
+			"Helped clear floor %d and defeat its floor boss." % floor_n)
+	if not entry.is_empty():
+		EventBus.chronicle_entry_added.emit(adv.id, entry)
+
+func _on_game_loaded(_slot: int) -> void:
+	## Runs are not saved. Abandon any run in progress and bring everyone home
+	## so nobody is stuck "in the dungeon" after a load.
+	if run != null and not run.is_done():
+		run.floor_data.reset_states()
+	run = null
+	party_ids.clear()
+	var spawner := _spawner()
+	if spawner == null:
+		return
+	for adv in spawner.get_all_adventurers():
+		if adv.in_dungeon:
+			EventBus.adventurer_returned.emit(adv.id, {"abandoned": true})
+	EventBus.dungeon_party_updated.emit([], [], -1)
