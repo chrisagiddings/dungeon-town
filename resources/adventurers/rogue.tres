@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "rogue"
+display_name = "Rogue"
+class_label = "Rogue"
+description = "Stealth, precision and a light touch with locks and traps."
+base_hp = 85
+base_attack = 12
+base_defense = 5
+dungeon_roles = Array[String](["scout", "dps"])
+key_needs = {"guild": 1, "thieves_guild": 1}
+attraction_buildings = {"thieves_guild": 1, "guild": 1}
+weapon_access_tier = "finesse"
+weapon_access = Array[String](["club", "dagger", "handaxe", "javelin", "mace", "quarterstaff", "sickle", "spear", "dart", "light_crossbow", "shortbow", "sling", "longsword", "rapier", "shortsword", "hand_crossbow"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["dagger", "shortsword", "hand_crossbow"])
+magic_tier = "none"
+starting_spells = Array[String]([])
+subclasses = Array[String](["Thief", "Assassin", "Trickster"])
+starting_gold_min = 800
+starting_gold_max = 2000
+starting_gear = {"weapon": "Shortsword", "offhand": "Dagger", "armor": "Leather Armor", "trinket": "Thieves' Tools"}
+first_names = Array[String](["Vex", "Nyx", "Silas", "Wren", "Mara"])
+last_names = Array[String](["Quickfingers", "Shade", "Nightwhisper", "Lockwell"])
+placeholder_color = Color(0.3, 0.3, 0.34, 1)

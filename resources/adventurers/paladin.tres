@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "paladin"
+display_name = "Paladin"
+class_label = "Paladin"
+description = "Divine faith, martial and holy fusion."
+base_hp = 115
+base_attack = 11
+base_defense = 9
+dungeon_roles = Array[String](["tank", "healer"])
+key_needs = {"temple": 2, "smith": 1}
+attraction_buildings = {"temple": 2, "holy_sanctuary": 1}
+weapon_access_tier = "martial"
+weapon_access = Array[String](["club", "dagger", "handaxe", "javelin", "mace", "quarterstaff", "sickle", "spear", "dart", "light_crossbow", "shortbow", "sling", "battleaxe", "flail", "glaive", "greataxe", "greatsword", "halberd", "longsword", "maul", "morningstar", "pike", "rapier", "scimitar", "shortsword", "trident", "warhammer", "war_pick", "whip", "hand_crossbow", "heavy_crossbow", "longbow"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["longsword", "warhammer"])
+magic_tier = "half"
+starting_spells = Array[String](["divine_smite", "lay_on_hands", "bless", "shield_of_faith"])
+subclasses = Array[String](["Devotion", "Vengeance", "Dawnwarden"])
+starting_gold_min = 2000
+starting_gold_max = 4000
+starting_gear = {"weapon": "Longsword", "offhand": "Heater Shield", "armor": "Chain Mail", "trinket": "Holy Symbol"}
+first_names = Array[String](["Seraphine", "Cedric", "Aurelia", "Gideon", "Lucan"])
+last_names = Array[String](["Dawnshield", "Brightvow", "Lightbringer", "Oathkeep"])
+placeholder_color = Color(0.98, 0.85, 0.45, 1)

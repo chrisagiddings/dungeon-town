@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "cleric"
+display_name = "Cleric"
+class_label = "Cleric"
+description = "Divine conduit and the party's lifeline."
+base_hp = 95
+base_attack = 9
+base_defense = 7
+dungeon_roles = Array[String](["healer", "support"])
+key_needs = {"temple": 2, "store": 1}
+attraction_buildings = {"temple": 2, "holy_sanctuary": 1}
+weapon_access_tier = "divine_simple"
+weapon_access = Array[String](["club", "dagger", "handaxe", "javelin", "mace", "quarterstaff", "sickle", "spear", "dart", "light_crossbow", "shortbow", "sling"])
+subclass_weapon_access = {"War Domain": Array[String](["battleaxe", "flail", "glaive", "greataxe", "greatsword", "halberd", "longsword", "maul", "morningstar", "pike", "rapier", "scimitar", "shortsword", "trident", "warhammer", "war_pick", "whip", "hand_crossbow", "heavy_crossbow", "longbow"])}
+starting_weapon_proficiencies = Array[String](["mace", "quarterstaff"])
+magic_tier = "full"
+starting_spells = Array[String](["cure_wounds", "bless", "healing_word", "shield_of_faith", "light"])
+subclasses = Array[String](["Life Domain", "Light Domain", "War Domain"])
+starting_gold_min = 1200
+starting_gold_max = 2800
+starting_gear = {"weapon": "Mace", "offhand": "Shield", "armor": "Scale Mail", "trinket": "Prayer Beads"}
+first_names = Array[String](["Benedict", "Mirela", "Anselm", "Clara", "Tobias"])
+last_names = Array[String](["Hallowell", "Mercybright", "Candlewick", "Graceford"])
+placeholder_color = Color(0.95, 0.95, 0.85, 1)

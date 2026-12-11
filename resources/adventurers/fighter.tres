@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "fighter"
+display_name = "Fighter"
+class_label = "Fighter"
+description = "Physical mastery, weapon and armor expertise."
+base_hp = 120
+base_attack = 12
+base_defense = 9
+dungeon_roles = Array[String](["tank", "dps"])
+key_needs = {"smith": 1, "lodging": 1}
+attraction_buildings = {"smith": 1, "guard": 1, "monastery": 1}
+weapon_access_tier = "martial"
+weapon_access = Array[String](["club", "dagger", "handaxe", "javelin", "mace", "quarterstaff", "sickle", "spear", "dart", "light_crossbow", "shortbow", "sling", "battleaxe", "flail", "glaive", "greataxe", "greatsword", "halberd", "longsword", "maul", "morningstar", "pike", "rapier", "scimitar", "shortsword", "trident", "warhammer", "war_pick", "whip", "hand_crossbow", "heavy_crossbow", "longbow"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["longsword", "greatsword", "heavy_crossbow"])
+magic_tier = "none"
+starting_spells = Array[String]([])
+subclasses = Array[String](["Champion", "Battle Master", "Guardian"])
+starting_gold_min = 1000
+starting_gold_max = 2500
+starting_gear = {"weapon": "Longsword", "offhand": "Shield", "armor": "Chain Mail", "trinket": "Whetstone"}
+first_names = Array[String](["Aldus", "Brom", "Kara", "Tessa", "Garrick"])
+last_names = Array[String](["Griffon", "Ironside", "Shieldbreaker", "Stonearm"])
+placeholder_color = Color(0.75, 0.22, 0.17, 1)

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "wizard"
+display_name = "Wizard"
+class_label = "Wizard"
+description = "Studied arcane mastery, spell research and accumulated knowledge."
+base_hp = 70
+base_attack = 13
+base_defense = 3
+dungeon_roles = Array[String](["dps", "control"])
+key_needs = {"arcane": 2, "mages_tower": 1}
+attraction_buildings = {"mages_tower": 1, "arcane": 2}
+weapon_access_tier = "arcane"
+weapon_access = Array[String](["dagger", "quarterstaff", "dart", "light_crossbow", "sling"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["quarterstaff", "dagger"])
+magic_tier = "full"
+starting_spells = Array[String](["firebolt", "light", "mage_hand", "detect_traps", "identify", "web"])
+subclasses = Array[String](["Evoker", "Abjurer", "Diviner"])
+starting_gold_min = 2000
+starting_gold_max = 4000
+starting_gear = {"weapon": "Quarterstaff", "offhand": "Spellbook", "armor": "Scholar's Robes", "trinket": "Arcane Focus"}
+first_names = Array[String](["Elowen", "Theron", "Isolde", "Magnus", "Quill"])
+last_names = Array[String](["Inkwell", "Starweaver", "Tomebinder", "Runecaller"])
+placeholder_color = Color(0.2, 0.3, 0.85, 1)
