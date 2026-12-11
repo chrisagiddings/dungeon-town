@@ -139,6 +139,37 @@ func test_dungeon_bounds_come_from_controller() -> void:
 	var vmc: ViewModeController = p[0]
 	assert_gt(vmc._dungeon_bounds().size.x, 0.0)
 
+func _tab() -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_TAB
+	ev.pressed = true
+	return ev
+
+func test_tab_toggles_even_when_a_button_has_focus() -> void:
+	## #238: a focused toolbar button must not swallow Tab.
+	var p := _make_controller()
+	var vmc: ViewModeController = p[0]
+	var btn := Button.new()
+	add_child_autofree(btn)
+	btn.grab_focus()
+	vmc._input(_tab())
+	assert_true(vmc.is_dungeon_view())
+
+func test_tab_ignored_while_typing_in_text_field() -> void:
+	var p := _make_controller()
+	var vmc: ViewModeController = p[0]
+	var field := LineEdit.new()
+	add_child_autofree(field)
+	field.grab_focus()
+	vmc._input(_tab())
+	assert_false(vmc.is_dungeon_view())
+
+func test_modified_tab_is_not_a_toggle() -> void:
+	var ev := _tab()
+	ev.shift_pressed = true
+	assert_false(ViewModeController.is_tab_toggle(ev))
+	assert_true(ViewModeController.is_tab_toggle(_tab()))
+
 # ── DungeonHUD ───────────────────────────────────────────────────────────────
 
 func test_hud_only_visible_in_dungeon_view() -> void:

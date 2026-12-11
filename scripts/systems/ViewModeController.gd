@@ -68,8 +68,19 @@ func _dungeon_bounds() -> Rect2:
 			return Rect2(local.position + (child as Node2D).position + _dungeon_root.position, local.size)
 	return Rect2()
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key and key.pressed and not key.echo and key.keycode == KEY_TAB:
+func _input(event: InputEvent) -> void:
+	## Handled in _input (before the GUI) so Tab still toggles the view after a
+	## toolbar button has taken keyboard focus; otherwise Godot's ui_focus_next
+	## would consume it (#238). Text fields keep Tab for themselves.
+	if is_tab_toggle(event) and not _text_field_has_focus():
 		toggle()
 		get_viewport().set_input_as_handled()
+
+static func is_tab_toggle(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_TAB \
+		and not key.shift_pressed and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed
+
+func _text_field_has_focus() -> bool:
+	var focused := get_viewport().gui_get_focus_owner()
+	return focused is LineEdit or focused is TextEdit
