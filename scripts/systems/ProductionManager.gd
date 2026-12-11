@@ -1,7 +1,8 @@
 extends Node
 class_name ProductionManager
-## Ticks all producing buildings once per in-game day.
+## Ticks all producing and consuming buildings once per in-game day.
 ## Reads BuildingData.produces and .consumes, writes to ResourceInventory.
+## Consumer-only buildings (clinic, hospital) draw their inputs here too (#162).
 ##
 ## Staffing stubbed at full capacity until #101 (Townsfolk) provides real counts.
 ## Supply completeness fully evaluated via EfficiencyCalculator.
@@ -31,7 +32,9 @@ func _tick_building(placement: Dictionary) -> void:
 	var data_id: String    = placement.get("data_id", "")
 	var instance_id: String = placement.get("instance_id", "")
 	var data: BuildingData = DataRegistry.get_building(data_id) as BuildingData
-	if data == null or data.produces.is_empty():
+	# Buildings with neither inputs nor outputs have nothing to tick.
+	# Consumer-only buildings (clinic, hospital) still draw inputs daily (#162).
+	if data == null or (data.produces.is_empty() and data.consumes.is_empty()):
 		return
 
 	# Skip disabled buildings
@@ -59,7 +62,9 @@ func _tick_building(placement: Dictionary) -> void:
 			EventBus.debug_log_message.emit("%s halted — %s" % [data.display_name, eff_result["summary"]])
 			return
 
-	# Consume inputs (EfficiencyCalculator already verified availability above)
+	# Consume inputs. Primary inputs were verified above; a missing secondary or
+	# quality input is skipped here (consume_resource is a no-op when short)
+	# and already reflected in the efficiency penalty.
 	for resource_id in data.consumes.keys():
 		ResourceInventory.consume_resource(resource_id, int(data.consumes[resource_id]))
 
