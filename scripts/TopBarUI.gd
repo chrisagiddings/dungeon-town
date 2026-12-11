@@ -12,6 +12,7 @@ var _speed_label:  Label
 var _import_label:   Label    ## Import alert — hidden when no imports active
 var _shortage_btn:  Button   ## Shortage badge — shows halted building count
 var _morale_label:  Label    ## Town morale indicator
+var _view_btn:      Button   ## Town ↔ Dungeon view toggle
 
 # ── Phase label colors ────────────────────────────────────────────────────────
 const PHASE_COLORS: Dictionary = {
@@ -82,6 +83,16 @@ func _build_ui() -> void:
 	stock_btn.pressed.connect(_on_stockpile_pressed)
 	hbox.add_child(stock_btn)
 
+	# Town ↔ Dungeon view toggle (also bound to Tab)
+	_view_btn = Button.new()
+	_view_btn.text = "⛏ Dungeon"
+	_view_btn.tooltip_text = "Switch to the dungeon cross-section (Tab)"
+	_view_btn.add_theme_font_size_override("font_size", 12)
+	_view_btn.flat = true
+	_view_btn.modulate = Color(0.80, 0.75, 1.0)
+	_view_btn.pressed.connect(_on_view_pressed)
+	hbox.add_child(_view_btn)
+
 	# Import alert (hidden by default, shown when auto-importing)
 	_import_label = Label.new()
 	_import_label.add_theme_font_size_override("font_size", 11)
@@ -133,6 +144,7 @@ func _connect_signals() -> void:
 	EventBus.production_halted.connect(func(_a,_b): _on_shortage_changed())
 	EventBus.shortage_cleared.connect(func(_a): _on_shortage_changed())
 	EventBus.day_started.connect(func(_d): _on_shortage_changed())
+	EventBus.view_mode_changed.connect(_on_view_mode_changed)
 
 func _refresh_all() -> void:
 	_day_label.text   = "Day %d" % GameState.current_day
@@ -220,3 +232,16 @@ func _on_stockpile_pressed() -> void:
 	else:
 		panel.open_global()
 		panel.show()
+
+func _on_view_pressed() -> void:
+	var vmc: ViewModeController = get_tree().root.find_child("ViewModeController", true, false)
+	if vmc:
+		vmc.toggle()
+
+func _on_view_mode_changed(mode: int) -> void:
+	if mode == ViewModeController.ViewMode.DUNGEON:
+		_view_btn.text = "🏘 Town"
+		_view_btn.tooltip_text = "Return to town view (Tab)"
+	else:
+		_view_btn.text = "⛏ Dungeon"
+		_view_btn.tooltip_text = "Switch to the dungeon cross-section (Tab)"

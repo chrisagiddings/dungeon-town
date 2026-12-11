@@ -231,6 +231,7 @@ func _collect_state() -> Dictionary:
 		"total_expenses":   EconomyState.total_expenses,
 		"today_income":     EconomyState.today_income,
 		"today_expenses":   EconomyState.today_expenses,
+		"dungeon_tax_rate": EconomyState.dungeon_tax_rate,
 		"buildings":        buildings,
 		"instance_counter": grid.get_instance_counter() if grid else 0,
 		"roads":            roads,
@@ -266,6 +267,7 @@ func _restore_state(data: Dictionary) -> void:
 	EconomyState.transaction_log.clear()
 	EconomyState.today_income   = int(data.get("today_income",   0))
 	EconomyState.today_expenses = int(data.get("today_expenses", 0))
+	EconomyState.set_dungeon_tax_rate(float(data.get("dungeon_tax_rate", 0.10)))
 
 	# ── Buildings ─────────────────────────────────────────────────────────────
 	var grid: BuildingGrid = _find("BuildingGrid")

@@ -27,6 +27,7 @@ var portrait: Dictionary = {}              ## Placeholder: {shape, color (html),
 var arrival_day: int = 0
 var in_dungeon: bool = false
 var chronicle: Array[Dictionary] = []      ## [{day, category, text}]
+var inventory: Dictionary = {}             ## Dungeon loot carried: item_id → count (#45)
 
 # ── Queries ───────────────────────────────────────────────────────────────────
 
@@ -51,6 +52,10 @@ func reveal_trauma(trauma_id: String) -> bool:
 			return true
 	return false
 
+func add_loot(items: Dictionary) -> void:
+	for item_id in items.keys():
+		inventory[item_id] = int(inventory.get(item_id, 0)) + int(items[item_id])
+
 func add_chronicle_entry(day: int, category: String, text: String) -> Dictionary:
 	var entry := {"day": day, "category": category, "text": text}
 	chronicle.append(entry)
@@ -71,6 +76,7 @@ func to_dict() -> Dictionary:
 		"portrait": portrait.duplicate(),
 		"arrival_day": arrival_day, "in_dungeon": in_dungeon,
 		"chronicle": chronicle.duplicate(true),
+		"inventory": inventory.duplicate(),
 	}
 
 static func from_dict(d: Dictionary) -> Adventurer:
@@ -102,6 +108,8 @@ static func from_dict(d: Dictionary) -> Adventurer:
 	a.portrait    = d.get("portrait", {})
 	a.arrival_day = int(d.get("arrival_day", 0))
 	a.in_dungeon  = bool(d.get("in_dungeon", false))
+	for k in d.get("inventory", {}).keys():
+		a.inventory[str(k)] = int(d["inventory"][k])
 	for e in d.get("chronicle", []):
 		var entry: Dictionary = e.duplicate()
 		entry["day"] = int(entry.get("day", 0))

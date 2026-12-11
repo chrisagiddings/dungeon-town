@@ -15,6 +15,11 @@ var total_income: int = 0
 var total_expenses: int = 0
 var transaction_log: Array[Dictionary] = []
 
+## Mayor's share of loot brought back from the dungeon (GDD §14: configurable 5–25%).
+const DUNGEON_TAX_MIN: float = 0.05
+const DUNGEON_TAX_MAX: float = 0.25
+var dungeon_tax_rate: float = 0.10
+
 ## Resets each day — used by Treasury UI for daily net display
 var today_income:   int = 0
 var today_expenses: int = 0
@@ -47,6 +52,12 @@ func spend_gold(amount: int, reason: String = "unknown") -> bool:
 	EventBus.gold_changed.emit(gold, -amount)
 	EventBus.expense_recorded.emit(amount, reason)
 	return true
+
+func set_dungeon_tax_rate(rate: float) -> void:
+	dungeon_tax_rate = clampf(rate, DUNGEON_TAX_MIN, DUNGEON_TAX_MAX)
+
+func dungeon_tax_on(loot_gold: int) -> int:
+	return roundi(max(0, loot_gold) * dungeon_tax_rate)
 
 func can_afford(amount: int) -> bool:
 	return gold >= amount
