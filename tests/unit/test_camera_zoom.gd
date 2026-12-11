@@ -98,7 +98,7 @@ func test_home_resets_zoom_started_with_the_wheel() -> void:
 func test_pinch_zooms_at_the_cursor() -> void:
 	var before := _map_point()
 	_pinch(1.5)
-	assert_almost_eq(_cam.zoom.x, 1.5, 0.001)
+	assert_almost_eq(_cam.zoom.x, pow(1.5, CameraRig.ZOOM_INPUT_SPEED), 0.001)
 	await wait_process_frames(3)
 	assert_almost_eq(_map_point(), before, Vector2(1, 1))
 
@@ -118,11 +118,15 @@ func test_two_finger_scroll_pans_without_zooming() -> void:
 func test_scroll_pans_less_map_when_zoomed_in() -> void:
 	_scroll(Vector2(1, 0))
 	var at_1x := _cam.position.x
-	_pinch(2.0)
+	_pinch(pow(2.0, 1.0 / CameraRig.ZOOM_INPUT_SPEED))  # exactly 2x
 	await wait_process_frames(3)
 	var start := _cam.position.x
 	_scroll(Vector2(1, 0))
 	assert_almost_eq(_cam.position.x - start, at_1x / 2.0, 0.5)
+
+func test_pan_speed_setting_scales_trackpad_pan() -> void:
+	_scroll(Vector2(1, 0))
+	assert_almost_eq(_cam.position.x, CameraRig.PAN_GESTURE_PIXELS * CameraRig.PAN_GESTURE_SPEED, 0.01)
 
 func test_modifier_scroll_zooms() -> void:
 	_scroll(Vector2(0, -3), true)

@@ -12,6 +12,8 @@ class_name CameraRig
 const KEY_PAN_SPEED:  float = 400.0
 const EDGE_PAN_SPEED: float = 300.0
 const EDGE_PAN_MARGIN: int  = 20
+const PAN_GESTURE_SPEED: float = 0.5    ## Trackpad pan speed; 1.0 follows the fingers exactly
+const ZOOM_INPUT_SPEED:  float = 0.5    ## Mouse and trackpad zoom speed; 1.0 is full speed
 const ZOOM_STEP:  float = 1.12   ## Zoom multiplier per wheel notch
 const PAN_GESTURE_PIXELS: float = 33.0  ## Godot reports macOS scroll deltas as points x 0.03
 const PAN_GESTURE_ZOOM_STEP: float = 1.05  ## Zoom multiplier per unit of Cmd/Ctrl + scroll
@@ -131,16 +133,16 @@ func _handle_trackpad(event: InputEvent) -> void:
 
 func _pan_by_gesture(delta: Vector2) -> void:
 	# Gesture deltas are window pixels, so undo the window stretch to keep the
-	# map under the fingers at any window size.
+	# speed the same at any window size.
 	var stretch: float = get_viewport().get_final_transform().get_scale().x
-	position += delta * PAN_GESTURE_PIXELS / (stretch * zoom.x)
+	position += delta * PAN_GESTURE_PIXELS * PAN_GESTURE_SPEED / (stretch * zoom.x)
 	reset_smoothing()
 
 func _zoom_at(point: Vector2, factor: float) -> void:
-	## Multiply the zoom, keeping the map under `point` where it is.
+	## Multiply the zoom (scaled by ZOOM_INPUT_SPEED), keeping the map under `point` where it is.
 	if factor <= 0.0:
 		return
-	_target_zoom = clampf(_target_zoom * factor, ZOOM_MIN, ZOOM_MAX)
+	_target_zoom = clampf(_target_zoom * pow(factor, ZOOM_INPUT_SPEED), ZOOM_MIN, ZOOM_MAX)
 	_zoom_anchor = point
 	if not _zoom_anchored:
 		_zoom_anchored = true
