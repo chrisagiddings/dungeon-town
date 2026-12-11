@@ -23,6 +23,7 @@ const MAP_ENTRANCE_SIZES: Dictionary = {
 const HOURS_PER_DAY: int = 24
 const TICK_REAL_SECONDS: float = 1.0   ## Real seconds per game tick at 1× speed
 const HOURS_PER_TICK: float = 0.5      ## Game hours advanced per tick
+const STARTING_FAME: int = 10          ## Enough for arrivals from day one (AdventurerSpawner.MIN_FAME_FOR_ARRIVALS)
 
 # ── State ─────────────────────────────────────────────────────────────────────
 var current_day: int = 1
@@ -32,6 +33,7 @@ var is_paused: bool = false
 var sim_speed: float = 1.0
 var town_name:       String = "Dungeon Town"
 var town_morale:     int    = 50  ## 0–100; 50 = neutral starting point
+var fame_score:      int    = STARTING_FAME  ## Drives adventurer arrivals; formula lands with #34
 var map_size:        int    = MapSize.MEDIUM
 var grid_size:       int    = MAP_GRID_SIZES[MapSize.MEDIUM]
 var imports_enabled: bool   = true   ## Set false to block auto-import (challenge mode)

@@ -86,7 +86,9 @@ static func from_dict(d: Dictionary) -> Adventurer:
 	a.attack      = int(d.get("attack", 10))
 	a.defense     = int(d.get("defense", 5))
 	for g in d.get("gear", []):
-		a.gear.append(g)
+		var item: Dictionary = g.duplicate()
+		item["tier"] = int(item.get("tier", 1))  # JSON turns ints into floats
+		a.gear.append(item)
 	for k in d.get("weapon_proficiencies", {}).keys():
 		a.weapon_proficiencies[str(k)] = int(d["weapon_proficiencies"][k])
 	for s in d.get("spells", []):
@@ -101,5 +103,7 @@ static func from_dict(d: Dictionary) -> Adventurer:
 	a.arrival_day = int(d.get("arrival_day", 0))
 	a.in_dungeon  = bool(d.get("in_dungeon", false))
 	for e in d.get("chronicle", []):
-		a.chronicle.append(e)
+		var entry: Dictionary = e.duplicate()
+		entry["day"] = int(entry.get("day", 0))
+		a.chronicle.append(entry)
 	return a
