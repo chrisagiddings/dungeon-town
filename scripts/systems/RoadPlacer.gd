@@ -30,6 +30,8 @@ var _terrain:       TerrainGrid  = null
 # ── Lifecycle ─────────────────────────────────────────────────────────────────
 
 func _ready() -> void:
+	# Road painting and building placement are mutually exclusive (#235)
+	EventBus.building_placement_started.connect(_on_building_placement_started)
 	await get_tree().process_frame
 	_road_grid     = get_parent().get_node_or_null("RoadGrid")     as RoadGrid
 	_building_grid = get_parent().get_node_or_null("BuildingGrid") as BuildingGrid
@@ -137,6 +139,10 @@ func exit_road_mode() -> void:
 
 func is_road_mode() -> bool:
 	return _active
+
+func _on_building_placement_started(_data: BuildingData) -> void:
+	if _active:
+		exit_road_mode()
 
 # ── Internal ──────────────────────────────────────────────────────────────────
 

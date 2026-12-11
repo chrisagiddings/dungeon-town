@@ -26,6 +26,8 @@ var _terrain:   TerrainGrid  = null
 # ── Lifecycle ─────────────────────────────────────────────────────────────────
 
 func _ready() -> void:
+	# Road painting and building placement are mutually exclusive (#235)
+	EventBus.road_mode_entered.connect(_on_road_mode_entered)
 	await get_tree().process_frame
 	_grid      = get_parent().get_node_or_null("BuildingGrid") as BuildingGrid
 	_road_grid = get_parent().get_node_or_null("RoadGrid")     as RoadGrid
@@ -148,6 +150,10 @@ func _handle_selection_click() -> void:
 		if _selected_instance != "":
 			EventBus.building_deselected.emit()
 		EventBus.road_tile_deselected.emit()
+
+func _on_road_mode_entered() -> void:
+	if is_placing():
+		_cancel_placement()
 
 func _on_building_deselected() -> void:
 	_selected_instance = ""
