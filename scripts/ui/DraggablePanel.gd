@@ -21,6 +21,7 @@ var _dragging:    bool    = false
 var _drag_origin: Vector2
 var _pos_origin:  Vector2
 var _initialised: bool    = false
+var _absolute:    bool    = false   ## True once placed at fixed pixel coordinates
 
 func setup(panel_key: String, anchor_hint: Anchor = Anchor.BOTTOM_RIGHT) -> void:
 	_panel       = get_parent() as Control
@@ -34,6 +35,8 @@ func setup(panel_key: String, anchor_hint: Anchor = Anchor.BOTTOM_RIGHT) -> void
 	set_process_unhandled_input(false)
 	# Defer initial placement one frame so layout is complete
 	call_deferred("_place_initial")
+	if not _panel.get_viewport().size_changed.is_connected(_on_viewport_resized):
+		_panel.get_viewport().size_changed.connect(_on_viewport_resized)
 
 func _place_initial() -> void:
 	if _panel == null or _initialised:
@@ -49,6 +52,12 @@ func _place_initial() -> void:
 
 	# No valid saved position — use anchor-based initial placement
 	_apply_anchor_default()
+
+func _on_viewport_resized() -> void:
+	## Anchored panels follow the window by themselves; absolute ones must be
+	## pulled back in if the window shrank past them.
+	if _panel != null and _absolute:
+		_apply_absolute(_panel.position)
 
 func _apply_anchor_default() -> void:
 	## Place using Godot anchors so the position is correct at any viewport size.
@@ -84,6 +93,7 @@ func _apply_anchor_default() -> void:
 func _apply_absolute(pos: Vector2) -> void:
 	## Switch to TOP_LEFT anchors and place at exact pixel coordinates.
 	## Called once a valid saved position exists or after first drag.
+	_absolute = true
 	var vp   := _get_vp_size()
 	var pw   := maxf(_panel.custom_minimum_size.x, 50.0)
 	var ph   := maxf(_panel.custom_minimum_size.y, 28.0)
