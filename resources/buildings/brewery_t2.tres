@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://resources/BuildingData.gd" id="1_script"]
+[resource]
+script = ExtResource("1_script")
+id = "brewery_t2"
+display_name = "Craft Brewery"
+description = "A proper brewery with fermentation vats and oak barrels. Requires a steady grain supply and wood for barrel-making."
+category = "production"
+tier = 2
+footprint = Vector2i(3, 2)
+build_cost = 0
+upkeep = 1500
+staffing = 2
+produces = {"ale": 18}
+consumes = {"grain": 8, "wood": 2}
+upgrade_from = "brewery_t1"
+upgrade_to = "brewery_t3"
+upgrade_cost = 150000
+upgrade_resources = {"stone": 30, "iron_ingot": 10}
+upgrade_prerequisites = ["farm_t2"]
+upgrade_time_days = 10
+construction_days = 3
+placeholder_color = Color(0.55, 0.39, 0.21, 1)
