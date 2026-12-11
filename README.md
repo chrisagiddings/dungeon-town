@@ -6,7 +6,7 @@ A dungeon-themed colony sim built in Godot 4.
 
 ## Requirements
 
-- **Godot 4.6** (GL Compatibility renderer)
+- **Godot 4.8** (standard build, GL Compatibility renderer). The .NET/Mono build also works but is not needed: the project is pure GDScript.
 - **GUT v9.6.0** — included in `addons/gut/` (no separate install needed)
 
 ---
@@ -22,7 +22,7 @@ cd game/
 
 ### From the Godot editor
 
-1. Open the project in Godot 4.6
+1. Open the project in Godot 4.8
 2. Enable the GUT plugin: **Project → Project Settings → Plugins → GUT → Enable**
 3. Open the **GUT** panel (bottom dock) — test directories are pre-configured via `.gutconfig.json`
 4. Click **Run All**
@@ -154,7 +154,7 @@ Create `.tres` resource files using these scripts as the base class via the Godo
 Make sure you're opening the `game/` folder (where `project.godot` lives), not a parent folder.
 
 **Godot version warning:**
-This project targets Godot 4.2+. Older versions may have minor API differences but should largely work.
+This project targets Godot 4.8. Opening it in an older editor rewrites the `.import` files, so use 4.8 for every branch.
 
 **Gold not updating:**
 Check the Debug Panel log. Make sure a dungeon run has completed (10-second delay after clicking "Dungeon Run").
