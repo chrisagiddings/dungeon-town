@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://resources/BuildingData.gd" id="1_script"]
+[resource]
+script = ExtResource("1_script")
+id = "bakery_t2"
+display_name = "Mill & Bakehouse"
+description = "A combined mill and bakery that grinds and bakes grain in volume. Feeds the whole town."
+category = "production"
+tier = 2
+footprint = Vector2i(3, 2)
+build_cost = 0
+upkeep = 1200
+staffing = 2
+produces = {"bread": 22}
+consumes = {"grain": 12}
+upgrade_from = "bakery_t1"
+upgrade_to = "bakery_t3"
+upgrade_cost = 120000
+upgrade_resources = {"stone": 20, "wood": 15}
+upgrade_prerequisites = ["farm_t2"]
+upgrade_time_days = 8
+construction_days = 3
+placeholder_color = Color(0.85, 0.75, 0.45, 1)
