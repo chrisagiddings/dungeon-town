@@ -11,6 +11,7 @@ var _shortages: Dictionary = {}
 func _ready() -> void:
 	EventBus.production_halted.connect(_on_production_halted)
 	EventBus.production_tick.connect(_on_production_tick)
+	EventBus.production_paused.connect(_on_production_paused)
 	EventBus.building_demolished.connect(_on_building_removed)
 	EventBus.building_construction_cancelled.connect(_on_building_removed)
 	EventBus.building_toggled.connect(_on_building_toggled)
@@ -43,6 +44,10 @@ func _on_production_tick(instance_id: String, _outputs: Dictionary) -> void:
 	if _shortages.has(instance_id):
 		_shortages.erase(instance_id)
 		EventBus.shortage_cleared.emit(instance_id)
+
+func _on_production_paused(instance_id: String, _resource_id: String) -> void:
+	## A target-paused building is at capacity, not short — clear any old shortage (#160).
+	_on_production_tick(instance_id, {})
 
 func _on_building_removed(instance_id: String) -> void:
 	if _shortages.has(instance_id):

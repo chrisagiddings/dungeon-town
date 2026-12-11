@@ -27,6 +27,9 @@ func _on_day_started(_day: int) -> void:
 	ImportManager.clear_daily()
 	for placement in _grid.get_placements():
 		_tick_building(placement)
+	# Top up stockpile targets after local production has run, so imports only
+	# cover what the town could not make itself today (#160).
+	ImportManager.import_to_targets(_demanded_resources())
 
 func _tick_building(placement: Dictionary) -> void:
 	var data_id: String    = placement.get("data_id", "")
@@ -43,6 +46,16 @@ func _tick_building(placement: Dictionary) -> void:
 
 	# Skip buildings under construction or upgrade
 	if _manager != null and _manager.is_under_construction(instance_id):
+		return
+
+	# Stockpile target throttle (#160): skip producers whose outputs are all stocked.
+	var paused_on: String = _target_reached_output(data)
+	if paused_on != "":
+		var target: int = TradePolicy.get_target(paused_on)
+		EventBus.production_paused.emit(instance_id, paused_on)
+		EventBus.debug_log_message.emit("%s paused — %s target reached (%d/%d)" % [
+			data.display_name, ResourceInventory.get_display_name(paused_on),
+			ResourceInventory.get_amount(paused_on), target])
 		return
 
 	# Query EfficiencyCalculator — staffing stubbed at full until #101 (Townsfolk)
@@ -89,3 +102,30 @@ func _try_import_inputs(data: BuildingData) -> bool:
 			if ImportManager.try_import(resource_id, needed):
 				any_imported = true
 	return any_imported
+
+func _target_reached_output(data: BuildingData) -> String:
+	## Returns the first output resource id when EVERY output of a producer has a
+	## stockpile target that is already met; "" otherwise. Consumer-only buildings
+	## never pause.
+	if not TradePolicy.production_pause_enabled or data.produces.is_empty():
+		return ""
+	for resource_id in data.produces.keys():
+		if not TradePolicy.is_at_target(resource_id):
+			return ""
+	return str(data.produces.keys()[0])
+
+func _demanded_resources() -> Array:
+	## Resource ids consumed by at least one enabled, completed building.
+	var ids: Array = []
+	for placement in _grid.get_placements():
+		if not placement.get("enabled", true):
+			continue
+		if _manager != null and _manager.is_under_construction(placement.get("instance_id", "")):
+			continue
+		var data: BuildingData = DataRegistry.get_building(placement.get("data_id", "")) as BuildingData
+		if data == null:
+			continue
+		for resource_id in data.consumes.keys():
+			if not resource_id in ids:
+				ids.append(resource_id)
+	return ids

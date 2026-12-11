@@ -60,6 +60,26 @@ func try_import(resource_id: String, amount: int) -> bool:
 	)
 	return true
 
+func import_to_targets(demanded_ids: Array) -> Dictionary:
+	## Proactive import (#160). For each resource in demanded_ids (resources that
+	## some active building consumes) with a stockpile target and stock below it,
+	## buy up to the shortfall. Buys as much as the treasury allows when the full
+	## shortfall is unaffordable. Returns {resource_id: amount_imported}.
+	var imported: Dictionary = {}
+	if not GameState.imports_enabled:
+		return imported
+	for res_id in demanded_ids:
+		var gap: int = TradePolicy.target_shortfall(res_id)
+		if gap <= 0 or not TradePolicy.can_import(res_id):
+			continue
+		var unit_price: int = ResourceInventory.get_import_price(res_id)
+		if unit_price <= 0:
+			continue
+		var amount: int = mini(gap, EconomyState.gold / unit_price)
+		if amount > 0 and try_import(res_id, amount):
+			imported[res_id] = amount
+	return imported
+
 func get_active_imports() -> Array[String]:
 	## Returns resources currently being imported this day (for UI alerts).
 	return _active_imports.duplicate()
