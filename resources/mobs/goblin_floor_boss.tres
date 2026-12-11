@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MobData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/MobData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "goblin_floor_boss"
+display_name = "Warren Captain"
+description = "Champion-tier goblin guarding the floor-1 stairs."
+rank = "floor_boss"
+dungeon_depth = 1
+spawn_weight = 1.0
+hp = 800
+attack = 25
+defense = 5
+abilities = PackedStringArray("enrage")
+exp_reward = 200
+gold_drop_min = 2000
+gold_drop_max = 4000
+loot_table_id = "goblin_floor_boss"

@@ -26,6 +26,9 @@ signal toast_requested(message: String, category: String)
 # ── Dungeon ───────────────────────────────────────────────────────────────────
 signal dungeon_run_started(adventurer_id: String)
 signal dungeon_run_completed(adventurer_id: String, loot: Dictionary)
+signal dungeon_log(line: String)  # combat log line (BBCode) for the dungeon sidebar
+signal dungeon_party_updated(party: Array, mobs: Array, room_index: int)
+signal dungeon_party_run_finished(result: Dictionary)
 
 # ── Simulation ────────────────────────────────────────────────────────────────
 signal sim_speed_changed(new_speed: float)

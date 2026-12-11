@@ -1,11 +1,11 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/CameraRig.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/TerrainGrid.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/DayNightSystem.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/AdventurerSpawner.gd" id="5"]
-[ext_resource type="Script" path="res://scripts/DungeonRunStub.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/dungeon/DungeonRunManager.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/TopBarUI.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/DebugPanel.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/systems/BuildingGrid.gd" id="9"]
@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://scripts/dungeon/DungeonController.gd" id="31"]
 [ext_resource type="Script" path="res://scripts/systems/ViewModeController.gd" id="27"]
 [ext_resource type="Script" path="res://scripts/ui/DungeonHUD.gd" id="28"]
+[ext_resource type="Script" path="res://scripts/ui/DungeonSidebar.gd" id="29"]
 
 ; ── Root ─────────────────────────────────────────────────────────────────────
 [node name="Main" type="Node2D"]
@@ -75,7 +76,7 @@ script = ExtResource("4")
 [node name="AdventurerSpawner" type="Node" parent="."]
 script = ExtResource("5")
 
-[node name="DungeonRunStub" type="Node" parent="."]
+[node name="DungeonRunManager" type="Node" parent="."]
 script = ExtResource("6")
 
 [node name="DungeonEntranceManager" type="Node" parent="."]
@@ -123,6 +124,9 @@ script = ExtResource("24")
 
 [node name="DungeonHUD" type="PanelContainer" parent="UIRoot"]
 script = ExtResource("28")
+
+[node name="DungeonSidebar" type="PanelContainer" parent="UIRoot"]
+script = ExtResource("29")
 
 [node name="DebugPanel" type="PanelContainer" parent="UIRoot"]
 script = ExtResource("8")

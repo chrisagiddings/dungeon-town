@@ -149,23 +149,12 @@ func _on_advance_time() -> void:
 	GameState.advance_one_tick()
 
 func _on_dungeon_run() -> void:
-	var dungeon: DungeonRunStub = _find("DungeonRunStub")
-	if not dungeon:
-		EventBus.debug_log_message.emit("ERROR: DungeonRunStub not found in scene")
+	var manager: DungeonRunManager = _find("DungeonRunManager")
+	if not manager:
+		EventBus.debug_log_message.emit("ERROR: DungeonRunManager not found in scene")
 		return
-
-	var spawner: AdventurerSpawner = _find("AdventurerSpawner")
-
-	# Prefer an existing idle adventurer; spawn a new one only if none idle
-	var adv_id: String = spawner.get_idle_adventurer() if spawner else ""
-	if adv_id.is_empty():
-		if spawner:
-			adv_id = spawner.spawn_adventurer()
-		if adv_id.is_empty():
-			EventBus.debug_log_message.emit("Dungeon Run: no idle adventurer and at capacity")
-			return
-
-	dungeon.start_run(adv_id)
+	if not manager.send_idle_party():
+		EventBus.debug_log_message.emit("Dungeon Run: could not send a party (one may already be inside)")
 
 func _on_speed_cycle() -> void:
 	# Cycle: 1× → 2× → 4× → 0.25× → 1×

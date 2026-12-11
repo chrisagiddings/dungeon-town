@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MobData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/MobData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "goblin_warrior"
+display_name = "Goblin Warrior"
+description = "Shield-carrying grunt. Block reduces damage 20%."
+rank = "common"
+dungeon_depth = 1
+spawn_weight = 3.0
+hp = 45
+attack = 15
+defense = 3
+abilities = PackedStringArray("block")
+exp_reward = 10
+gold_drop_min = 50
+gold_drop_max = 150
+loot_table_id = "goblin_common"

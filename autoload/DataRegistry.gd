@@ -13,9 +13,12 @@ var quests:       Dictionary = {}
 
 func _ready() -> void:
 	_load_folder("res://resources/buildings", buildings, "BuildingData")
+	_load_folder("res://resources/mobs", mobs, "MobData")
 	_load_folder("res://resources/adventurers", adventurers, "AdventurerData")
 	EventBus.debug_log_message.emit(
-		"DataRegistry: loaded %d buildings, %d adventurer classes" % [buildings.size(), adventurers.size()]
+		"DataRegistry: loaded %d buildings, %d mobs, %d adventurer classes, %d loot tables" % [
+			buildings.size(), mobs.size(), adventurers.size(), loot_tables.size()
+		]
 	)
 
 # ── Public API ────────────────────────────────────────────────────────────────
@@ -101,4 +104,14 @@ func _is_expected(res: Resource, expected_class: String) -> bool:
 	match expected_class:
 		"BuildingData":   return res is BuildingData
 		"AdventurerData": return res is AdventurerData
+		"MobData":        return res is MobData
+		"LootTableData":  return res is LootTableData
 	return false
+
+func get_mobs_for_depth(depth: int) -> Array[MobData]:
+	var out: Array[MobData] = []
+	for m in mobs.values():
+		var md := m as MobData
+		if md and md.dungeon_depth == depth:
+			out.append(md)
+	return out

@@ -10,10 +10,17 @@ const VISIBLE_FLOORS: int = 3
 var floors: Array[DungeonFloor] = []
 var grid_view: DungeonGridView
 
+var actors_view: DungeonActorsView
+
 func _ready() -> void:
+	add_to_group("dungeon_controller")
 	grid_view = DungeonGridView.new()
 	grid_view.name = "DungeonGridView"
 	add_child(grid_view)
+	actors_view = DungeonActorsView.new()
+	actors_view.name = "DungeonActorsView"
+	actors_view.grid_view = grid_view
+	add_child(actors_view)
 	generate_floors(randi())
 
 func generate_floors(base_seed: int) -> void:
