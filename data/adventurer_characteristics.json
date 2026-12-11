@@ -1,0 +1,61 @@
+{
+  "$schema": "Adventurer characteristics (GDD §7 Adventurer Characteristics). Effects are descriptive until the systems that apply them land. 'conflicts' lists ids that cannot be rolled together. Traumas with backstory=true can be rolled at generation; the rest are only gained through play.",
+  "version": 1,
+  "traits_positive": [
+    {"id": "brave", "name": "Brave", "conflicts": ["cowardly"]},
+    {"id": "protective", "name": "Protective"},
+    {"id": "loyal", "name": "Loyal", "conflicts": ["loner", "distrustful"]},
+    {"id": "inspiring", "name": "Inspiring"},
+    {"id": "perceptive", "name": "Perceptive"},
+    {"id": "resourceful", "name": "Resourceful"},
+    {"id": "scholarly", "name": "Scholarly"},
+    {"id": "patient", "name": "Patient", "conflicts": ["impulsive"]},
+    {"id": "generous", "name": "Generous"},
+    {"id": "charismatic", "name": "Charismatic"},
+    {"id": "lucky", "name": "Lucky"},
+    {"id": "battle_hardened", "name": "Battle-Hardened"},
+    {"id": "mentor", "name": "Mentor"},
+    {"id": "night_owl", "name": "Night Owl", "conflicts": ["early_riser"]},
+    {"id": "early_riser", "name": "Early Riser", "conflicts": ["night_owl"]},
+    {"id": "team_player", "name": "Team Player", "conflicts": ["loner"]}
+  ],
+  "traits_negative": [
+    {"id": "arrogant", "name": "Arrogant"},
+    {"id": "cowardly", "name": "Cowardly", "conflicts": ["brave"]},
+    {"id": "reckless", "name": "Reckless"},
+    {"id": "paranoid", "name": "Paranoid"},
+    {"id": "vengeful", "name": "Vengeful"},
+    {"id": "loner", "name": "Loner", "conflicts": ["loyal", "team_player"]},
+    {"id": "impulsive", "name": "Impulsive", "conflicts": ["patient"]},
+    {"id": "distrustful", "name": "Distrustful", "conflicts": ["loyal"]}
+  ],
+  "habits": [
+    {"id": "lazy", "name": "Lazy", "conflicts": ["disciplined"]},
+    {"id": "greedy", "name": "Greedy"},
+    {"id": "gambler", "name": "Gambler", "conflicts": ["gambler_debt", "risk_averse"]},
+    {"id": "glutton", "name": "Glutton"},
+    {"id": "alcoholic", "name": "Alcoholic", "conflicts": ["teetotaler"]},
+    {"id": "gambler_debt", "name": "Gambler (Debt)", "conflicts": ["gambler", "risk_averse"]},
+    {"id": "talkative", "name": "Talkative"},
+    {"id": "superstitious", "name": "Superstitious"},
+    {"id": "bookworm", "name": "Bookworm"},
+    {"id": "meditative", "name": "Meditative"},
+    {"id": "disciplined", "name": "Disciplined", "positive": true, "conflicts": ["lazy"]},
+    {"id": "teetotaler", "name": "Teetotaler", "positive": true, "conflicts": ["alcoholic"]},
+    {"id": "risk_averse", "name": "Risk-Averse", "positive": true, "conflicts": ["gambler", "gambler_debt"]}
+  ],
+  "traumas": [
+    {"id": "arachnophobia", "name": "Arachnophobia", "backstory": true},
+    {"id": "kobold_trauma", "name": "Kobold Trauma", "backstory": true},
+    {"id": "undead_revulsion", "name": "Undead Revulsion", "backstory": true},
+    {"id": "darkness_terror", "name": "Darkness Terror", "backstory": true},
+    {"id": "claustrophobia", "name": "Claustrophobia", "backstory": true},
+    {"id": "survivors_guilt", "name": "Survivor's Guilt", "backstory": false},
+    {"id": "betrayal_scar", "name": "Betrayal Scar", "backstory": true},
+    {"id": "fire_trauma", "name": "Fire Trauma", "backstory": true},
+    {"id": "companion_loss", "name": "Companion Loss", "backstory": false},
+    {"id": "dungeon_dread", "name": "Dungeon Dread", "backstory": false},
+    {"id": "cursed", "name": "Cursed", "backstory": false},
+    {"id": "height_fear", "name": "Height Fear", "backstory": true}
+  ]
+}
