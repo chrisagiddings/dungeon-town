@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/systems/IncomeManager.gd" id="23"]
 [ext_resource type="Script" path="res://scripts/systems/MoraleManager.gd" id="25"]
 [ext_resource type="Script" path="res://scripts/ui/ToastNotifier.gd" id="26"]
+[ext_resource type="Script" path="res://scripts/dungeon/DungeonController.gd" id="31"]
 
 ; ── Root ─────────────────────────────────────────────────────────────────────
 [node name="Main" type="Node2D"]
@@ -56,6 +57,10 @@ script = ExtResource("11")
 script = ExtResource("16")
 
 [node name="DungeonRoot" type="Node2D" parent="."]
+visible = false
+
+[node name="DungeonController" type="Node2D" parent="DungeonRoot"]
+script = ExtResource("31")
 
 ; ── Camera ────────────────────────────────────────────────────────────────────
 [node name="Camera2D" type="Camera2D" parent="."]
