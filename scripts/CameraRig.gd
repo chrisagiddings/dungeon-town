@@ -5,6 +5,11 @@ class_name CameraRig
 ## Zoom: scroll wheel.
 ## Rotate: Q/E keys snap to 4 isometric angles (0°, 90°, 180°, 270°).
 ## Home: Return to center position.
+##
+## Dungeon mode (issue #38): rotation locked to 0°, Q/E ignored, position
+## clamped to the dungeon cross-section bounds. Horizontal pan moves along a
+## floor's rooms, vertical pan moves between floors. Town position, zoom and
+## rotation are saved on entry and restored on exit.
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 const KEY_PAN_SPEED:  float = 400.0
@@ -23,6 +28,14 @@ var _target_zoom: float = 1.0
 var _is_dragging: bool = false
 var _rotation_index: int = 0
 var _target_rotation: float = 0.0
+
+var dungeon_mode: bool = false
+var _dungeon_bounds: Rect2 = Rect2()
+var _saved_town_view: Dictionary = {}  ## { position, zoom, rotation_index }
+
+const DUNGEON_DEFAULT_ZOOM: float = 1.5
+const DUNGEON_BOUNDS_MARGIN: float = 64.0
+const DUNGEON_HUD_CLEARANCE: float = 120.0  ## Screen px kept clear above floor 1 for TopBar + HUD
 
 # ── Lifecycle ─────────────────────────────────────────────────────────────────
 
@@ -43,6 +56,8 @@ func _process(delta: float) -> void:
 	zoom = Vector2(new_z, new_z)
 	# Smooth rotation interpolation
 	rotation_degrees = lerp(rotation_degrees, _target_rotation, ROTATION_LERP * delta)
+	if dungeon_mode:
+		position = clamp_to_dungeon(position)
 
 func _unhandled_input(event: InputEvent) -> void:
 	_handle_middle_mouse_drag(event)
@@ -112,9 +127,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return
 		match key_event.keycode:
 			KEY_Q:
-				_rotate_view(-1)
+				if not dungeon_mode:
+					_rotate_view(-1)
 			KEY_E:
-				_rotate_view(1)
+				if not dungeon_mode:
+					_rotate_view(1)
 			KEY_HOME:
 				_return_home()
 
@@ -129,7 +146,51 @@ func get_current_rotation_angle() -> float:
 
 func _return_home() -> void:
 	## Smoothly return camera to center position and default zoom.
+	if dungeon_mode:
+		position = _dungeon_home()
+		_target_zoom = DUNGEON_DEFAULT_ZOOM
+		return
 	position = HOME_POSITION
 	_target_zoom = 1.0
 	_rotation_index = 0
 	_target_rotation = 0.0
+
+# ── Dungeon mode ──────────────────────────────────────────────────────────────
+
+func set_dungeon_mode(enabled: bool, bounds: Rect2 = Rect2()) -> void:
+	if enabled == dungeon_mode:
+		return
+	dungeon_mode = enabled
+	if enabled:
+		_saved_town_view = {
+			"position": position,
+			"zoom": _target_zoom,
+			"rotation_index": _rotation_index,
+		}
+		_dungeon_bounds = bounds
+		_rotation_index = 0
+		_target_rotation = 0.0
+		rotation_degrees = 0.0
+		_target_zoom = DUNGEON_DEFAULT_ZOOM
+		position = _dungeon_home()
+	else:
+		position = _saved_town_view.get("position", HOME_POSITION)
+		_target_zoom = float(_saved_town_view.get("zoom", 1.0))
+		_rotation_index = int(_saved_town_view.get("rotation_index", 0))
+		_target_rotation = ROTATION_ANGLES[_rotation_index]
+		rotation_degrees = _target_rotation
+	reset_smoothing()
+
+func _dungeon_home() -> Vector2:
+	## Start of floor 1: left edge of the dungeon, top floor.
+	if _dungeon_bounds.size == Vector2.ZERO:
+		return _dungeon_bounds.position
+	var view_half: Vector2 = get_viewport_rect().size * 0.5 / DUNGEON_DEFAULT_ZOOM
+	var hud_offset := Vector2(0.0, DUNGEON_HUD_CLEARANCE / DUNGEON_DEFAULT_ZOOM)
+	return clamp_to_dungeon(_dungeon_bounds.position + view_half - hud_offset)
+
+func clamp_to_dungeon(p: Vector2) -> Vector2:
+	if _dungeon_bounds.size == Vector2.ZERO:
+		return p
+	var r := _dungeon_bounds.grow(DUNGEON_BOUNDS_MARGIN)
+	return Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.y, r.position.y, r.end.y))

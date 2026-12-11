@@ -82,5 +82,8 @@ signal morale_changed(new_value: int, delta: int)
 # ── Building toggle ───────────────────────────────────────────────────────────
 signal building_toggled(instance_id: String, enabled: bool)
 
+# ── View mode ─────────────────────────────────────────────────────────────────
+signal view_mode_changed(mode: int)  # ViewModeController.ViewMode value
+
 # ── Debug / UI ───────────────────────────────────────────────────────────────
 signal debug_log_message(message: String)

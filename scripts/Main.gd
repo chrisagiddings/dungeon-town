@@ -13,5 +13,5 @@ func _ready() -> void:
 			EconomyState.gold
 		]
 	)
-	EventBus.debug_log_message.emit("Controls: WASD/arrows=pan  scroll=zoom  mid-drag=pan")
+	EventBus.debug_log_message.emit("Controls: WASD/arrows=pan  scroll=zoom  mid-drag=pan  Tab=dungeon view")
 	EventBus.debug_log_message.emit("Debug panel: use buttons below to test systems.")

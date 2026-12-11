@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/CameraRig.gd" id="2"]
@@ -27,6 +27,8 @@
 [ext_resource type="Script" path="res://scripts/systems/MoraleManager.gd" id="25"]
 [ext_resource type="Script" path="res://scripts/ui/ToastNotifier.gd" id="26"]
 [ext_resource type="Script" path="res://scripts/dungeon/DungeonController.gd" id="31"]
+[ext_resource type="Script" path="res://scripts/systems/ViewModeController.gd" id="27"]
+[ext_resource type="Script" path="res://scripts/ui/DungeonHUD.gd" id="28"]
 
 ; ── Root ─────────────────────────────────────────────────────────────────────
 [node name="Main" type="Node2D"]
@@ -91,6 +93,9 @@ script = ExtResource("23")
 [node name="MoraleManager" type="Node" parent="."]
 script = ExtResource("25")
 
+[node name="ViewModeController" type="Node" parent="."]
+script = ExtResource("27")
+
 ; ── UI ────────────────────────────────────────────────────────────────────────
 [node name="UIRoot" type="CanvasLayer" parent="."]
 layer = 10
@@ -115,6 +120,9 @@ script = ExtResource("22")
 
 [node name="ShortagePanel" type="PanelContainer" parent="UIRoot"]
 script = ExtResource("24")
+
+[node name="DungeonHUD" type="PanelContainer" parent="UIRoot"]
+script = ExtResource("28")
 
 [node name="DebugPanel" type="PanelContainer" parent="UIRoot"]
 script = ExtResource("8")
