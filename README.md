@@ -58,7 +58,10 @@ The main scene (`scenes/Main.tscn`) launches automatically. Godot will build `.g
 | Input | Action |
 |-------|--------|
 | **WASD** / Arrow Keys | Pan camera |
-| **Scroll Wheel** | Zoom in/out |
+| **Scroll Wheel** | Zoom in/out at the cursor |
+| **Trackpad pinch** | Zoom in/out at the cursor |
+| **Two-finger scroll** (trackpad, Magic Mouse) | Pan camera |
+| **Cmd/Ctrl + two-finger scroll** | Zoom in/out at the cursor |
 | **Middle Mouse + Drag** | Pan camera |
 | **Mouse edge** | Edge-scroll pan |
 
