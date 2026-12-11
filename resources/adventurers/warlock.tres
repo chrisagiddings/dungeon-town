@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "warlock"
+display_name = "Warlock"
+class_label = "Warlock"
+description = "Power borrowed through a pact with something older."
+base_hp = 80
+base_attack = 12
+base_defense = 4
+dungeon_roles = Array[String](["dps", "utility"])
+key_needs = {"arcane": 1, "dark_shrine": 1}
+attraction_buildings = {"dark_shrine": 1, "thieves_guild": 1, "arcane": 1}
+weapon_access_tier = "simple"
+weapon_access = Array[String](["club", "dagger", "handaxe", "javelin", "mace", "quarterstaff", "sickle", "spear", "dart", "light_crossbow", "shortbow", "sling"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["dagger", "light_crossbow"])
+magic_tier = "full"
+starting_spells = Array[String](["eldritch_blast", "hex", "weaken", "misty_step"])
+subclasses = Array[String](["Fiend Pact", "Fey Pact", "Void Pact", "Sealed Vessel"])
+subclass_evolutions = {"Fiend Pact": Array[String](["Archfiend's Chosen", "Pactbreaker"]), "Fey Pact": Array[String](["Fey Monarch's Knight", "Wild Hunt Rider"]), "Void Pact": Array[String](["Herald of the Void", "Void Walker"]), "Sealed Vessel": Array[String](["Demon Unbound", "Demon Tamer"])}
+starting_gold_min = 1200
+starting_gold_max = 2800
+starting_gear = {"weapon": "Sickle", "offhand": "Pact Tome", "armor": "Leather Armor", "trinket": "Eldritch Sigil"}
+first_names = Array[String](["Morwen", "Vesper", "Corvin", "Hesper", "Malachai"])
+last_names = Array[String](["Hollowmere", "Grimsign", "Duskbane", "Blackvow"])
+placeholder_color = Color(0.4, 0.1, 0.5, 1)

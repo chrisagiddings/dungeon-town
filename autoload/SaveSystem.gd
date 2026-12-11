@@ -117,6 +117,7 @@ func new_game(map_size: int = GameState.MapSize.MEDIUM) -> void:
 	GameState.sim_speed     = 1.0
 	GameState.town_name     = "Dungeon Town"
 	GameState.town_morale             = 50
+	GameState.fame_score              = GameState.STARTING_FAME
 	GameState.dungeon_entrance_origin = Vector2i(-1, -1)
 	GameState.dungeon_entrance_size   = Vector2i(3, 3)
 
@@ -218,6 +219,7 @@ func _collect_state() -> Dictionary:
 		"town_name":        GameState.town_name,
 		"map_size":         GameState.map_size,
 		"town_morale":      GameState.town_morale,
+		"fame_score":       GameState.fame_score,
 		"grid_size":        GameState.grid_size,
 		"dungeon_entrance_origin": [GameState.dungeon_entrance_origin.x, GameState.dungeon_entrance_origin.y],
 		"dungeon_entrance_size":   [GameState.dungeon_entrance_size.x,   GameState.dungeon_entrance_size.y],
@@ -248,6 +250,7 @@ func _restore_state(data: Dictionary) -> void:
 	GameState.current_hour  = float(data.get("game_hour", 6.0))
 	GameState.sim_speed     = float(data.get("sim_speed", 1.0))
 	GameState.town_name = data.get("town_name", "Dungeon Town")
+	GameState.fame_score = int(data.get("fame_score", GameState.STARTING_FAME))
 	if "map_size" in data:
 		GameState.set_map_size(int(data["map_size"]))
 	if "dungeon_entrance_origin" in data:

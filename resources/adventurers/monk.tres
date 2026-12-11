@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AdventurerData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AdventurerData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "monk"
+display_name = "Monk"
+class_label = "Monk"
+description = "Internal ki energy, physical and spiritual discipline combined."
+base_hp = 90
+base_attack = 11
+base_defense = 6
+dungeon_roles = Array[String](["dps", "utility"])
+key_needs = {"temple": 1, "monastery": 1}
+attraction_buildings = {"monastery": 1, "temple": 2}
+weapon_access_tier = "monk"
+weapon_access = Array[String](["club", "dagger", "handaxe", "javelin", "mace", "quarterstaff", "sickle", "spear", "dart", "light_crossbow", "shortbow", "sling", "shortsword", "unarmed"])
+subclass_weapon_access = {}
+starting_weapon_proficiencies = Array[String](["unarmed", "quarterstaff"])
+magic_tier = "none"
+starting_spells = Array[String]([])
+subclasses = Array[String](["Open Hand", "Shadow", "Iron Body", "Ki Master"])
+subclass_evolutions = {"Open Hand": Array[String](["Grandmaster", "Mercy Hand"]), "Shadow": Array[String](["Shadow Fist", "Mist Walker"]), "Iron Body": Array[String](["Diamond Body", "Unbreakable"]), "Ki Master": Array[String](["Ascended Master", "Dragon Fist"])}
+starting_gold_min = 500
+starting_gold_max = 1200
+starting_gear = {"weapon": "Hand Wraps", "offhand": "Quarterstaff", "armor": "Monk's Robes", "trinket": "Prayer Beads"}
+first_names = Array[String](["Kenji", "Lin", "Tashi", "Mei", "Ravi"])
+last_names = Array[String](["Stillwater", "Ironpalm", "Quietstep", "Cloudwalker"])
+placeholder_color = Color(0.95, 0.6, 0.15, 1)

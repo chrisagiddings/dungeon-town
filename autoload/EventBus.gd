@@ -17,6 +17,11 @@ signal phase_changed(new_phase: int)  # GameState.Phase enum value
 signal adventurer_spawned(adventurer_id: String)
 signal adventurer_entered_dungeon(adventurer_id: String)
 signal adventurer_returned(adventurer_id: String, result: Dictionary)
+signal adventurer_arrived(adventurer_id: String, gate_tile: Vector2i)
+signal chronicle_entry_added(adventurer_id: String, entry: Dictionary)
+
+# ── Notifications ────────────────────────────────────────────────────────────
+signal toast_requested(message: String, category: String)
 
 # ── Dungeon ───────────────────────────────────────────────────────────────────
 signal dungeon_run_started(adventurer_id: String)
