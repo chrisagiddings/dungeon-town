@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://resources/BuildingData.gd" id="1_script"]
+[resource]
+script = ExtResource("1_script")
+id = "brewery_t3"
+display_name = "Grand Distillery"
+description = "Master distillers craft premium spirits and aged ales. High output demands a large farm operation."
+category = "production"
+tier = 3
+footprint = Vector2i(3, 3)
+build_cost = 0
+upkeep = 3000
+staffing = 3
+produces = {"ale": 36}
+consumes = {"grain": 15, "wood": 3}
+upgrade_from = "brewery_t2"
+upgrade_cost = 300000
+upgrade_resources = {"stone": 50, "iron_ingot": 25, "fine_cloth": 10}
+upgrade_prerequisites = ["farm_t3"]
+upgrade_dungeon_depth = 5
+upgrade_time_days = 14
+construction_days = 5
+placeholder_color = Color(0.55, 0.39, 0.21, 1)
